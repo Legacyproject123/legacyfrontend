@@ -4,20 +4,135 @@ import axios from 'axios'
 import { useAuth } from '../Context/AuthContext'
 import { API_URL } from '../Authentication/Authentication'
 import UserAvatar from '../Common/UserAvatar'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import AccessTimeIcon from '@mui/icons-material/AccessTime'
-import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined'
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
-import StarIcon from '@mui/icons-material/Star'
-import StarBorderIcon from '@mui/icons-material/StarBorder'
+import {
+  ArrowLeftIcon as ArrowBackIcon,
+  ClockIcon as AccessTimeIcon,
+  TruckIcon as LocalShippingOutlinedIcon,
+  CircleCheckIcon as CheckCircleOutlineIcon,
+  StoreIcon as StorefrontOutlinedIcon,
+  TriangleAlertIcon as ReportProblemOutlinedIcon,
+  CircleXIcon as CancelOutlinedIcon,
+  StarSolidIcon as StarIcon,
+  StarIcon as StarBorderIcon,
+} from "../Common/icons"
 
 const STATUS_STEPS = ['paid', 'delivered', 'completed']
 
 const STATUS_CONFIG = {
-  paid:      { label: 'Order Placed',  icon: <AccessTimeIcon />,           color: '#f5a623' },
-  delivered: { label: 'Delivered',     icon: <LocalShippingOutlinedIcon />, color: '#17bf63' },
-  completed: { label: 'Completed',     icon: <CheckCircleOutlineIcon />,    color: '#61027b' },
+  paid:      { label: 'Order Placed',  icon: <AccessTimeIcon />,           color: 'var(--star)' },
+  delivered: { label: 'Delivered',     icon: <LocalShippingOutlinedIcon />, color: 'var(--repost)' },
+  completed: { label: 'Completed',     icon: <CheckCircleOutlineIcon />,    color: 'var(--accent)' },
+  disputed:  { label: 'Problem reported', icon: <ReportProblemOutlinedIcon />, color: 'var(--danger)' },
+  cancelled: { label: 'Cancelled',     icon: <CancelOutlinedIcon />,        color: 'var(--text-secondary)' },
+}
+
+// matches the server: before this the buyer has to ask the seller to cancel
+const BUYER_CANCEL_AFTER_MS = 3 * 24 * 60 * 60 * 1000
+
+const formatDay = (date) =>
+  new Date(date).toLocaleDateString('en-NG', { day: 'numeric', month: 'long' })
+
+// ── Order Actions ─────────────────────────────────────────────────────────────
+function OrderActions({ order, user, onChanged }) {
+  const [busy,      setBusy]      = useState(false)
+  const [error,     setError]     = useState('')
+  const [reporting, setReporting] = useState(false)
+  const [reason,    setReason]    = useState('')
+
+  const isBuyer  = user?.id === order.buyer_id
+  const isSeller = user?.id === order.seller_id
+  const { status } = order
+  const disputed = status === 'disputed'
+  // orders from before escrow paid the seller straight away, so nothing is held
+  const held     = order.escrow_status === 'held'
+
+  const act = async (action, { confirm, body } = {}) => {
+    if (confirm && !window.confirm(confirm)) return
+    setBusy(true); setError('')
+    try {
+      await axios.put(`${API_URL}/orders/${order.id}/${action}`, body)
+      setReporting(false)
+      await onChanged()
+    } catch (err) {
+      setError(err.response?.data?.error || 'Something went wrong')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const canConfirm = isBuyer && (status === 'delivered' || disputed)
+  const canReport  = isBuyer && held
+  const canCancel  = (isSeller && (held || disputed)) ||
+    (isBuyer && held && status === 'paid' && Date.now() - new Date(order.created_at) > BUYER_CANCEL_AFTER_MS)
+
+  return (
+    <>
+      {held && (
+        <p className="orderNotice">
+          {status === 'paid'
+            ? 'The payment is on hold until the order is delivered.'
+            : `The payment goes to the seller when the buyer confirms, or on ${formatDay(order.review_deadline_at)} if no problem is reported.`}
+          {isBuyer && status === 'paid' && !canCancel &&
+            ' If it has not arrived within 3 days of ordering you can cancel here. Before that, ask the seller to cancel.'}
+        </p>
+      )}
+      {disputed && (
+        <p className="orderNotice">
+          Problem reported: “{order.dispute_reason}”. The payment is frozen until the buyer confirms,
+          the seller refunds, or Cruizen decides.
+        </p>
+      )}
+
+      {isSeller && status === 'paid' && (
+        <button className="markDeliveredBtn" disabled={busy} onClick={() => act('deliver')}>
+          <LocalShippingOutlinedIcon sx={{ fontSize: 18 }} /> Mark as Delivered
+        </button>
+      )}
+      {canConfirm && (
+        <button className="markDeliveredBtn" disabled={busy}
+          onClick={() => act('complete', { confirm: 'Confirm you received this order? The seller will be paid and this cannot be undone.' })}>
+          <CheckCircleOutlineIcon sx={{ fontSize: 18 }} /> I received my order
+        </button>
+      )}
+      {canReport && !reporting && (
+        <button className="orderSecondaryBtn" disabled={busy} onClick={() => setReporting(true)}>
+          Report a problem
+        </button>
+      )}
+      {canReport && reporting && (
+        <div className="reviewSection">
+          <h4 className="reviewSectionTitle">What went wrong?</h4>
+          <textarea className="reviewTextarea" rows={3} maxLength={1000} value={reason}
+            placeholder="e.g. It never arrived, or it is not what was advertised"
+            onChange={(e) => setReason(e.target.value)} />
+          <button className="submitReviewBtn" disabled={busy || !reason.trim()}
+            onClick={() => act('dispute', { body: { reason } })}>
+            Hold the payment and report
+          </button>
+        </div>
+      )}
+      {canCancel && (
+        <button className="orderSecondaryBtn" disabled={busy}
+          onClick={() => act('cancel', { confirm: 'Cancel this order and refund the buyer in full?' })}>
+          {isSeller ? 'Cancel and refund the buyer' : 'Cancel and get a refund'}
+        </button>
+      )}
+      {disputed && user?.is_admin && !isBuyer && !isSeller && (
+        <>
+          <button className="markDeliveredBtn" disabled={busy}
+            onClick={() => act('resolve', { body: { outcome: 'refund' }, confirm: 'Refund the buyer?' })}>
+            Decide: refund the buyer
+          </button>
+          <button className="orderSecondaryBtn" disabled={busy}
+            onClick={() => act('resolve', { body: { outcome: 'release' }, confirm: 'Pay the seller?' })}>
+            Decide: pay the seller
+          </button>
+        </>
+      )}
+
+      {error && <p style={{ color: 'var(--danger)', textAlign: 'center', fontSize: '13px' }}>{error}</p>}
+    </>
+  )
 }
 
 // ── Star Picker ───────────────────────────────────────────────────────────────
@@ -34,8 +149,8 @@ function StarPicker({ value, onChange }) {
           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '2px' }}
         >
           {s <= (hovered || value)
-            ? <StarIcon sx={{ fontSize: 32, color: '#f5a623' }} />
-            : <StarBorderIcon sx={{ fontSize: 32, color: '#f5a623' }} />
+            ? <StarIcon sx={{ fontSize: 32, color: 'var(--star)' }} />
+            : <StarBorderIcon sx={{ fontSize: 32, color: 'var(--star)' }} />
           }
         </button>
       ))}
@@ -100,14 +215,14 @@ function ReviewSection({ order, user, onReviewed }) {
 
   if (checkLoading) return null
 
-  // order not delivered yet
-  if (order.status === 'paid') return null
+  // not delivered yet, disputed or cancelled
+  if (order.status !== 'delivered' && order.status !== 'completed') return null
 
   // already reviewed
   if (alreadyReviewed) return (
     <div className="reviewSection">
       <div className="reviewDone">
-        <CheckCircleOutlineIcon sx={{ fontSize: 20, color: '#17bf63' }} />
+        <CheckCircleOutlineIcon sx={{ fontSize: 20, color: 'var(--repost)' }} />
         <p>You have already reviewed this order.</p>
       </div>
     </div>
@@ -117,7 +232,7 @@ function ReviewSection({ order, user, onReviewed }) {
   if (success) return (
     <div className="reviewSection">
       <div className="reviewDone">
-        <CheckCircleOutlineIcon sx={{ fontSize: 20, color: '#17bf63' }} />
+        <CheckCircleOutlineIcon sx={{ fontSize: 20, color: 'var(--repost)' }} />
         <p>Review submitted! Thank you.</p>
       </div>
     </div>
@@ -130,12 +245,12 @@ function ReviewSection({ order, user, onReviewed }) {
     if (eligibleAt > now) return (
       <div className="reviewSection">
         <div className="reviewNotice">
-          <AccessTimeIcon sx={{ fontSize: 16, color: '#f5a623' }} />
+          <AccessTimeIcon sx={{ fontSize: 16, color: 'var(--star)' }} />
           <div>
-            <p style={{ fontWeight: 600, color: '#2d002d', fontSize: '13px' }}>
+            <p style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '13px' }}>
               Review unlocks in {Math.ceil((eligibleAt - now) / (1000 * 60 * 60))} hours
             </p>
-            <p style={{ fontSize: '11px', color: '#aaa' }}>
+            <p style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
               Expires {new Date(reviewStatus.review_deadline_at).toLocaleDateString('en-NG', {
                 day: 'numeric', month: 'short'
               })}
@@ -149,8 +264,8 @@ function ReviewSection({ order, user, onReviewed }) {
   // window expired
   if (reviewStatus && !canReview && !alreadyReviewed) return (
     <div className="reviewSection">
-      <div className="reviewNotice" style={{ borderColor: '#e0245e' }}>
-        <p style={{ color: '#e0245e', fontSize: '13px', fontWeight: 600 }}>
+      <div className="reviewNotice" style={{ borderColor: 'var(--danger)' }}>
+        <p style={{ color: 'var(--danger)', fontSize: '13px', fontWeight: 600 }}>
           Review window has expired.
         </p>
       </div>
@@ -174,7 +289,7 @@ function ReviewSection({ order, user, onReviewed }) {
       <div className="reviewStarRow">
         <StarPicker value={rating} onChange={setRating} />
         {rating > 0 && (
-          <span style={{ fontSize: '13px', color: '#888', marginLeft: '8px' }}>
+          <span style={{ fontSize: '13px', color: 'var(--text-secondary)', marginLeft: '8px' }}>
             {['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'][rating]}
           </span>
         )}
@@ -189,11 +304,11 @@ function ReviewSection({ order, user, onReviewed }) {
         rows={3}
         maxLength={500}
       />
-      <p style={{ fontSize: '11px', color: '#aaa', textAlign: 'right' }}>
+      <p style={{ fontSize: '11px', color: 'var(--text-secondary)', textAlign: 'right' }}>
         {reviewText.length}/500
       </p>
 
-      {error && <p style={{ color: 'red', fontSize: '13px' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--danger)', fontSize: '13px' }}>{error}</p>}
 
       <button
         className="submitReviewBtn"
@@ -214,7 +329,6 @@ export default function OrderDetailPage() {
 
   const [order,   setOrder]   = useState(null)
   const [loading, setLoading] = useState(true)
-  const [marking, setMarking] = useState(false)
   const [error,   setError]   = useState('')
 
   useEffect(() => {
@@ -231,20 +345,8 @@ export default function OrderDetailPage() {
     fetchOrder()
   }, [id])
 
-  const handleMarkDelivered = async () => {
-    setMarking(true)
-    try {
-      const res = await axios.put(`${API_URL}/orders/${id}/deliver`)
-      setOrder(res.data.order)
-    } catch (err) {
-      setError(err.response?.data?.error || 'Failed to mark delivered')
-    } finally {
-      setMarking(false)
-    }
-  }
-
-  // refresh order after review submitted
-  const handleReviewed = async () => {
+  // refresh the order after an action or review
+  const reloadOrder = async () => {
     try {
       const res = await axios.get(`${API_URL}/orders/${id}`)
       setOrder(res.data)
@@ -253,19 +355,20 @@ export default function OrderDetailPage() {
 
   if (loading) return (
     <div className="orderDetailPage">
-      <p style={{ textAlign: 'center', color: '#61027b', padding: '3rem' }}>Loading order...</p>
+      <p style={{ textAlign: 'center', color: 'var(--accent)', padding: '3rem' }}>Loading order...</p>
     </div>
   )
 
   if (error || !order) return (
     <div className="orderDetailPage">
-      <p style={{ textAlign: 'center', color: 'red', padding: '3rem' }}>{error || 'Order not found'}</p>
+      <p style={{ textAlign: 'center', color: 'var(--danger)', padding: '3rem' }}>{error || 'Order not found'}</p>
     </div>
   )
 
-  const isSeller    = user?.id === order.seller_id
-  const currentStep = STATUS_STEPS.indexOf(order.status)
-  const canDeliver  = isSeller && order.status === 'paid'
+  // a cancelled or disputed order stays at the step it had reached
+  const currentStep = STATUS_STEPS.includes(order.status)
+    ? STATUS_STEPS.indexOf(order.status)
+    : order.delivered_at ? 1 : 0
 
   return (
     <div className="orderDetailPage">
@@ -287,18 +390,18 @@ export default function OrderDetailPage() {
             <React.Fragment key={step}>
               <div className="timelineStep">
                 <div className="timelineIcon" style={{
-                  background: done ? cfg.color : '#e2a9f1',
-                  color: done ? '#fff' : '#aaa'
+                  background: done ? cfg.color : 'var(--accent-mid)',
+                  color: done ? 'var(--bg)' : 'var(--text-secondary)'
                 }}>
                   {cfg.icon}
                 </div>
-                <p className="timelineLabel" style={{ color: done ? cfg.color : '#aaa' }}>
+                <p className="timelineLabel" style={{ color: done ? cfg.color : 'var(--text-secondary)' }}>
                   {cfg.label}
                 </p>
               </div>
               {i < STATUS_STEPS.length - 1 && (
                 <div className="timelineLine" style={{
-                  background: i < currentStep ? '#17bf63' : '#e2a9f1'
+                  background: i < currentStep ? 'var(--repost)' : 'var(--accent-mid)'
                 }} />
               )}
             </React.Fragment>
@@ -330,18 +433,18 @@ export default function OrderDetailPage() {
           <div className="orderParty">
             <p className="orderPartyLabel">Buyer</p>
             <div className="orderPartyUser">
-              <UserAvatar avatar_url={order.buyer_avatar} size={36} />
+              <UserAvatar avatar_url={order.buyer_avatar} name={order.buyer_name} size={36} />
               <div>
                 <p className="orderPartyName">{order.buyer_name}</p>
                 <p className="orderPartyUsername">@{order.buyer_username}</p>
               </div>
             </div>
           </div>
-          <StorefrontOutlinedIcon sx={{ color: '#e2a9f1', fontSize: 28 }} />
+          <StorefrontOutlinedIcon sx={{ color: 'var(--accent-mid)', fontSize: 28 }} />
           <div className="orderParty">
             <p className="orderPartyLabel">Seller</p>
             <div className="orderPartyUser">
-              <UserAvatar avatar_url={order.seller_avatar} size={36} />
+              <UserAvatar avatar_url={order.seller_avatar} name={order.seller_name} size={36} />
               <div>
                 <p className="orderPartyName">{order.seller_name}</p>
                 <p className="orderPartyUsername">@{order.seller_username}</p>
@@ -379,21 +482,13 @@ export default function OrderDetailPage() {
         )}
       </div>
 
-      {/* Seller Action */}
-      {canDeliver && (
-        <button className="markDeliveredBtn" onClick={handleMarkDelivered} disabled={marking}>
-          <LocalShippingOutlinedIcon sx={{ fontSize: 18 }} />
-          {marking ? 'Marking...' : 'Mark as Delivered'}
-        </button>
-      )}
-
-      {error && <p style={{ color: 'red', textAlign: 'center', fontSize: '13px' }}>{error}</p>}
+      <OrderActions order={order} user={user} onChanged={reloadOrder} />
 
       {/* Review Section */}
       <ReviewSection
         order={order}
         user={user}
-        onReviewed={handleReviewed}
+        onReviewed={reloadOrder}
       />
 
     </div>

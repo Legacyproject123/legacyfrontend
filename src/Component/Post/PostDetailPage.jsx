@@ -4,7 +4,9 @@ import axios from "axios"
 import { API_URL } from "../Authentication/Authentication"
 import { useAuth } from "../Context/AuthContext"
 import PostCard from "../Home/PostCard"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
+import {
+  ArrowLeftIcon as ArrowBackIcon,
+} from "../Common/icons"
 
 
 export default function PostDetailPage() {
@@ -87,14 +89,14 @@ useEffect(() => {
   if (!post)   return <p style={{ textAlign: "center", marginTop: "2rem" }}>Post not found.</p>
 
   return (
-    <div style={{ maxWidth: "600px", margin: "0 auto", padding: "1rem" }}>
+    <div className="postPage">
       {/* ── back button ── */}
       <button
         onClick={() => navigate(-1)}
         style={{
           background: "none", border: "none", cursor: "pointer",
           display: "flex", alignItems: "center", gap: "6px",
-          color: "#61027b", fontWeight: 600, marginBottom: "1rem"
+          color: "var(--accent)", fontWeight: 600, marginBottom: "1rem"
         }}
       >
         <ArrowBackIcon sx={{ fontSize: 20 }} /> Back

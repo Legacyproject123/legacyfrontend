@@ -1,56 +1,84 @@
 .auth-root {
   min-height: 100vh;
-  background: var(--bg);
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 2rem;
+  justify-content: flex-start;
+  padding: 0 0 48px;
+  position: relative;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* the logo C on its orchid ground: above the form on phones, beside it on desktop */
+.auth-root::before {
+  content: "";
+  flex: none;
+  width: 100%;
+  height: 250px;
+  border-radius: 0 0 0 96px;
+}
+
+.auth-root::after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  left: calc(50% - 70px);
+  width: 140px;
+  filter: drop-shadow(0 12px 18px rgba(74, 32, 92, 0.35));
+  pointer-events: none;
+  aspect-ratio: 480 / 635;
+  background: var(--sweep-mark);
+  -webkit-mask: url("../../assets/cruizen-c.webp") center / contain no-repeat;
+  mask: url("../../assets/cruizen-c.webp") center / contain no-repeat;
 }
 
 .auth-card {
-  background: var(--bg-card);
-  border-radius: 16px;
+  background: none;
+  border-radius: 0;
   width: 100%;
-  max-width: 480px;
-  overflow: hidden;
-  box-shadow: 0 8px 40px rgba(97, 2, 123, 0.12);
+  max-width: 440px;
+  overflow: visible;
+  padding: 0 24px;
 }
 
 .auth-header {
-  background: var(--bg-card);
-  padding: 2rem 2rem 1.5rem;
-  border-bottom: 2px solid var(--accent-light);
+  background: none;
+  padding: 30px 0 22px;
 }
 
 .auth-header h1 {
-  color: var(--accent);
-  margin: 0 0 1rem;
-  font-size: 1.6rem;
-  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 18px;
+  font-size: 44px !important;
+  font-weight: 400;
+  font-family: var(--display);
+  font-size-adjust: none;
+  line-height: 1.05;
 }
 
 .auth-toggle {
   display: flex;
   background: var(--accent-light);
-  border-radius: 8px;
-  padding: 3px;
+  border-radius: 999px;
+  padding: 4px;
   gap: 3px;
 }
 
 .auth-toggle button {
   flex: 1;
-  padding: 0.5rem;
+  padding: 10px;
   border: none;
-  border-radius: 6px;
-  font-size: 0.9rem;
+  border-radius: 999px;
+  font-size: 16px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .auth-toggle button.active {
-  background: var(--accent);
-  color: #fff;
+  background: var(--orchid);
+  color: var(--on-orchid);
+  font-weight: 700;
 }
 
 .auth-toggle button.inactive {
@@ -59,20 +87,20 @@
 }
 
 .auth-body {
-  padding: 1.8rem 2rem;
-  background: var(--bg-card);
+  padding: 0;
+  background: none;
 }
 
 .field { margin-bottom: 1.1rem; }
 
 .field label {
   display: block;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--accent);
-  margin-bottom: 0.35rem;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .optional {
@@ -85,12 +113,12 @@
 .field input,
 .field select {
   width: 100%;
-  padding: 0.7rem 0.9rem;
-  border: 1.5px solid var(--border);
-  border-radius: 8px;
-  font-size: 0.95rem;
+  padding: 13px 16px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font-size: 16px;
   color: var(--text-primary);
-  background: var(--bg-card);
+  background: var(--accent-light);
   box-sizing: border-box;
   outline: none;
   transition: border-color 0.2s;
@@ -133,29 +161,31 @@
   width: 18px;
   height: 18px;
   color: var(--accent);
-  fill: var(--accent);
 }
 
 .submit-btn {
   width: 100%;
-  padding: 0.85rem;
-  background: var(--accent);
-  color: #fff;
+  padding: 0 20px;
+  background: var(--orchid);
+  color: var(--on-orchid);
   border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
   margin-top: 0.5rem;
+  min-height: 54px;
 }
 
-.submit-btn:hover { background: var(--accent-mid); }
+.submit-btn:hover {
+  background: var(--orchid-hover);
+}
 
 .auth-footer {
   text-align: center;
-  margin-top: 1rem;
-  font-size: 0.85rem;
+  margin-top: 20px;
+  font-size: 16px;
   color: var(--text-secondary);
 }
 
@@ -171,14 +201,30 @@
 .auth-spinner {
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(255,255,255,0.4);
-  border-top-color: #fff;
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   display: inline-block;
 }
 
+@media (min-width: 900px) {
+  .auth-root {
+    flex-direction: row;
+    padding: 0;
+  }
+
+  .auth-root::before {
+    align-self: stretch;
+    width: 46%;
+    height: auto;
+    border-radius: 0 0 220px 0;
+  }
+
+  .auth-root::after { top: 20vh; left: 12%; width: 22%; }
+  .auth-card { margin: 40px auto; }
+}
+
 @media (max-width: 520px) {
-  .two-col { grid-template-columns: 1fr; }
-  .auth-body { padding: 1.5rem; }
+  .two-col { grid-template-columns: 1fr; gap: 0; }
 }

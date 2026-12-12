@@ -1,16 +1,22 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import axios from "axios";
-import EqualizerOutlinedIcon from "@mui/icons-material/EqualizerOutlined";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import FavoriteIcon from "@mui/icons-material/Favorite";
-import CommentOutlinedIcon from "@mui/icons-material/CommentOutlined";
-import RepeatOutlinedIcon from "@mui/icons-material/RepeatOutlined";
-import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
-import BookmarkIcon from "@mui/icons-material/Bookmark";
-import SendIcon from "@mui/icons-material/Send";
-import VolumeOffIcon from "@mui/icons-material/VolumeOff";
-import VolumeUpIcon from "@mui/icons-material/VolumeUp";
-import CloseIcon from "@mui/icons-material/Close";
+import {
+  HeartIcon as FavoriteBorderRoundedIcon,
+  HeartSolidIcon as FavoriteRoundedIcon,
+  MessageCircleIcon as ChatBubbleOutlineRoundedIcon,
+  Repeat2Icon as RepeatRoundedIcon,
+  BookmarkIcon as BookmarkBorderRoundedIcon,
+  BookmarkSolidIcon as BookmarkRoundedIcon,
+  EllipsisIcon as MoreHorizRoundedIcon,
+  StoreIcon as StorefrontOutlinedIcon,
+  CopyIcon as ContentCopyRoundedIcon,
+  Trash2Icon as DeleteOutlineRoundedIcon,
+  UserRoundIcon as PersonOutlineRoundedIcon,
+  VolumeXIcon as VolumeOffIcon,
+  Volume2Icon as VolumeUpIcon,
+  XIcon as CloseIcon,
+} from "../Common/icons";
+import { setFocusActions, openFocus, copyText } from "../Effects/focusActions";
 import WinnerBadge from "../Leaderboard/WinnerBadge";
 import CommentModal from "./Comment/commentModel";
 import { useNavigate } from "react-router-dom";
@@ -47,7 +53,9 @@ function ImageLightbox({ src, onClose }) {
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(0,0,0,0.92)",
+        background: "var(--veil)",
+        backdropFilter: "blur(26px) saturate(1.4)",
+        WebkitBackdropFilter: "blur(26px) saturate(1.4)",
         zIndex: 9999,
         display: "flex",
         alignItems: "center",
@@ -59,11 +67,12 @@ function ImageLightbox({ src, onClose }) {
       {/* close button */}
       <button
         onClick={onClose}
+        aria-label="Close photo"
         style={{
           position: "absolute",
           top: 16,
           right: 16,
-          background: "rgba(255,255,255,0.15)",
+          background: "rgba(44,26,51,0.45)",
           border: "none",
           borderRadius: "50%",
           width: 40,
@@ -88,7 +97,8 @@ function ImageLightbox({ src, onClose }) {
           maxWidth: "100%",
           maxHeight: "90vh",
           objectFit: "contain",
-          borderRadius: "8px",
+          borderRadius: "22px",
+          animation: "popupIn 460ms cubic-bezier(0.25, 1.25, 0.45, 1) backwards",
           cursor: "default",
           boxShadow: "0 8px 40px rgba(0,0,0,0.6)",
         }}
@@ -133,7 +143,7 @@ function VideoThumb({ src, postId }) {
 
   return (
     <div
-      className="ImgOrVideo"
+      className="ImgOrVideo isVideo"
       style={{ position: "relative", cursor: "pointer" }}
       onClick={() => navigate(`/reels/${postId}`)}
     >
@@ -145,10 +155,11 @@ function VideoThumb({ src, postId }) {
   muted={muted}
   poster={thumbnail}
   preload="none"
-  style={{ width: "100%", borderRadius: "8px", display: "block", pointerEvents: "none" }}
+  style={{ pointerEvents: "none" }}
 />
       <button
         onClick={handleMuteToggle}
+        aria-label={muted ? "Turn sound on" : "Turn sound off"}
         style={{
           position: "absolute",
           bottom: 8, right: 8,
@@ -167,7 +178,12 @@ function VideoThumb({ src, postId }) {
 }
 
 // ── PostCard ──────────────────────────────────────────────────────────────────
-export default function PostCard({
+export default function PostCard(props) {
+  if (!props.post?.id) return null;
+  return <Card {...props} />;
+}
+
+function Card({
   post,
   onLikeToggle,
   onRepostToggle,
@@ -178,8 +194,6 @@ export default function PostCard({
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  if (!post || !post.id) return null;
-
   const isLiked      = post.liked_by_me;
   const isReposted   = post.reposted_by_me;
   const isBookmarked = post.bookmarked_by_me;
@@ -189,9 +203,6 @@ export default function PostCard({
   const [viewCounted,        setViewCounted]        = useState(false);
   const [badges,             setBadges]             = useState([]);
   const [localCommentsCount, setLocalCommentsCount] = useState(post.comments_count || 0);
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [deleting, setDeleting] = useState(false);
-  const menuRef = useRef(null)
 
   const cardRef = useRef(null);
 
@@ -213,16 +224,6 @@ export default function PostCard({
     setLocalCommentsCount(post.comments_count || 0);
   }, [post.comments_count]);
   
-  useEffect(() => {
-  const handler = (e) => {
-    if (menuRef.current && !menuRef.current.contains(e.target)) {
-      setMenuOpen(false)
-    }
-  }
-  document.addEventListener("mousedown", handler)
-  return () => document.removeEventListener("mousedown", handler)
-}, [])
-
   const recordView = useCallback(async () => {
     if (viewCounted || !user) return;
     try {
@@ -276,165 +277,117 @@ const displayName = post.author_type === "business"
   ? post.business_name
   : (post.name || post.username)
 
-const displayUsername = post.author_type === "business"
-  ? post.business_name
-  : post.username
+  // what shows under the post when it is held or its "more" button is pressed
+  useEffect(() => {
+    const card = cardRef.current;
+    // go through the post's own button, so a like from here behaves like any other
+    const press = (label) => card.querySelector(`.postAction[aria-label="${label}"]`)?.click();
+
+    setFocusActions(card, () => [
+      { label: isLiked ? "Unlike" : "Like", Icon: isLiked ? FavoriteRoundedIcon : FavoriteBorderRoundedIcon, run: () => press("Like") },
+      { label: "Comment", Icon: ChatBubbleOutlineRoundedIcon, run: () => press("Comments") },
+      { label: isBookmarked ? "Remove from saved" : "Save post", Icon: isBookmarked ? BookmarkRoundedIcon : BookmarkBorderRoundedIcon, run: () => press("Save post") },
+      post.post_text && { label: "Copy text", Icon: ContentCopyRoundedIcon, run: () => copyText(post.post_text) },
+      { label: post.author_type === "business" ? "Visit shop" : "View profile", Icon: PersonOutlineRoundedIcon, run: goToProfile },
+      user && user.id === post.user_id && { label: "Delete post", Icon: DeleteOutlineRoundedIcon, danger: true, run: handleDelete },
+    ].filter(Boolean));
+  });
 
   return (
-    <div className="userPostFeed" ref={cardRef}>
-      <div className="profileNview">
-        <div>
-          <UserAvatar
-           avatar_url={displayAvatar}
-  size={40} 
-            style={{ cursor: "pointer" }}
-            onClick={goToProfile}
+    <article className={`userPostFeed ${post.media_url ? "" : "isNote"}`} ref={cardRef}>
+      {/* image — click opens lightbox */}
+      {post.media_url && post.media_type === "image" && (
+        <div
+          className="ImgOrVideo"
+          style={{ cursor: "zoom-in" }}
+          onClick={() => setLightboxSrc(post.media_url)}
+        >
+          <img
+            src={post.media_url}
+            alt={`Posted by ${displayName}`}
+            loading="lazy"
+            onError={(e) => { e.target.parentElement.style.display = "none"; }}
           />
-          <p
-            className="pUsername"
-            style={{ cursor: "pointer", color: "var(--text-primary)" }}
-            onClick={goToProfile}
-          >
-         {displayName}
-            {post.author_type === "business" && (
-              <span style={{
-                fontSize: "10px",
-                background: "var(--accent-light)",
-                color: "var(--accent)",
-                borderRadius: "4px",
-                padding: "1px 5px",
-                marginLeft: "6px",
-                fontWeight: 600,
-              }}>
-                🏪 Business
-              </span>
-            )}
-          </p>
-          <WinnerBadge badges={badges} size="small" />
-        </div>
-        <div>
-         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-  {/* <EqualizerOutlinedIcon style={{ color: "var(--accent)" }} />
-  <p className="pUsername" style={{ color: "var(--text-primary)" }}>
-    {post.views_count || 0}
-  </p> */}
-
-  {/* 3-dot menu — owner only */}
-  {user && user.id === post.user_id && (
-    <div ref={menuRef} style={{ position: "relative" }}>
-      <button
-        onClick={() => setMenuOpen(o => !o)}
-        style={{
-          background: "none", border: "none", cursor: "pointer",
-          fontSize: 18, color: "var(--text-secondary)",
-          padding: "4px 6px", lineHeight: 1, borderRadius: 6,
-        }}
-      >
-        ⋮
-      </button>
-      {menuOpen && (
-        <div style={{
-          position: "absolute", right: 0, top: "110%", zIndex: 9999,
-          background: "var(--bg-card)", border: "1px solid var(--border)",
-          borderRadius: 10, boxShadow: "0 4px 16px rgba(0,0,0,0.35)",
-          minWidth: 150, overflow: "hidden",
-        }}>
-          <button
-            onClick={() => { setMenuOpen(false); handleDelete(); }}
-            disabled={deleting}
-            style={{
-              width: "100%", padding: "10px 16px", textAlign: "left",
-              background: "none", border: "none", cursor: "pointer",
-              color: "#e53935", fontSize: 14,
-              display: "flex", alignItems: "center", gap: 8,
-            }}
-          >
-             {deleting ? "Deleting..." : "Delete post"}
-          </button>
-          {/* <button
-            style={{
-              width: "100%", padding: "10px 16px", textAlign: "left",
-              background: "none", border: "none", cursor: "pointer",
-              color: "var(--text-primary)", fontSize: 14,
-              display: "flex", alignItems: "center", gap: 8,
-            }}
-          >
-            Edit post
-          </button> */}
         </div>
       )}
-    </div>
-  )}
-</div>
-          
-        </div>
-      </div>
 
-      <div className="postFeedActivity">
-        <p style={{ color: "var(--text-primary)", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-  {post.post_text}
-</p>
-        {/* image — click opens lightbox */}
-        {post.media_url && post.media_type === "image" && (
-          <div
-            className="ImgOrVideo"
-            style={{ cursor: "zoom-in" }}
-            onClick={() => setLightboxSrc(post.media_url)}
-          >
-            <img
-              src={post.media_url}
-              alt="post"
-              loading="lazy"
-              onError={(e) => { e.target.parentElement.style.display = "none"; }}
-            />
-          </div>
-        )}
+      {/* video — autoplay, mute toggle, click → reels */}
+      {post.media_url && post.media_type === "video" && (
+        <VideoThumb src={post.media_url} postId={post.id} />
+      )}
 
-        {/* video — autoplay, mute toggle, click → reels */}
-        {post.media_url && post.media_type === "video" && (
-          <VideoThumb src={post.media_url} postId={post.id} />
-        )}
+      <header className="postHeader">
+        <button type="button" className="postAuthor" onClick={goToProfile}>
+          <UserAvatar avatar_url={displayAvatar} name={displayName} size={40} />
+          <span style={{ minWidth: 0 }}>
+            <span className="postAuthorName" style={{ display: "block" }}>{displayName}</span>
+            {post.author_type === "business" && (
+              <span className="postAuthorKind">
+                <StorefrontOutlinedIcon /> Shop
+              </span>
+            )}
+          </span>
+        </button>
+        <WinnerBadge badges={badges} size="small" />
 
-        <div className="engagementContainer">
-          <div className="S">
-            <div onClick={() => onLikeToggle(post)} style={{ cursor: "pointer" }}>
-              {isLiked
-                ? <FavoriteIcon sx={{ color: "red" }} />
-                : <FavoriteBorderIcon style={{ color: "var(--text-primary)" }} />}
-              <p style={{ color: "var(--text-primary)" }}>{post.likes_count || 0}</p>
-            </div>
+        <button
+          type="button"
+          className="postMenuBtn"
+          aria-label="Post options"
+          aria-haspopup="menu"
+          onClick={() => openFocus(cardRef.current)}
+        >
+          <MoreHorizRoundedIcon sx={{ fontSize: 22 }} />
+        </button>
+      </header>
 
-            <div onClick={() => setShowCommentModal(true)} style={{ cursor: "pointer" }}>
-              <CommentOutlinedIcon style={{ color: "var(--text-primary)" }} />
-              <p style={{ color: "var(--text-primary)" }}>{localCommentsCount}</p>
-            </div>
+      {post.post_text && <p className="postText">{post.post_text}</p>}
 
-            <div onClick={() => onRepostToggle(post)} style={{ cursor: "pointer" }}>
-              <RepeatOutlinedIcon style={{ color: isReposted ? "#17bf63" : "var(--text-primary)" }} />
-              <p style={{ color: isReposted ? "#17bf63" : "var(--text-primary)" }}>
-                {post.reposts_count || 0}
-              </p>
-            </div>
+      <div className="postActions">
+        <button
+          type="button"
+          className={`postAction ${isLiked ? "isLiked" : ""}`}
+          aria-label="Like"
+          aria-pressed={!!isLiked}
+          onClick={() => onLikeToggle(post)}
+        >
+          {isLiked ? <FavoriteRoundedIcon /> : <FavoriteBorderRoundedIcon />}
+          {post.likes_count || 0}
+        </button>
 
-            <EqualizerOutlinedIcon style={{ color: "var(--accent)" }} />
-          <p className="pUsername" style={{ color: "var(--text-primary)" }}>
-            {post.views_count || 0}
-          </p>
+        <button
+          type="button"
+          className="postAction"
+          aria-label="Comments"
+          onClick={() => setShowCommentModal(true)}
+        >
+          <ChatBubbleOutlineRoundedIcon sx={{ transform: "scale(0.92)" }} />
+          {localCommentsCount}
+        </button>
 
-            <div onClick={() => onBookmarkToggle(post)} style={{ cursor: "pointer" }}>
-              {isBookmarked
-                ? <BookmarkIcon style={{ color: "var(--accent)" }} />
-                : <BookmarkBorderOutlinedIcon style={{ color: "var(--text-primary)" }} />}
-              <p style={{ color: "var(--text-primary)" }}>{post.bookmarks_count || 0}</p>
-            </div>
+        <button
+          type="button"
+          className={`postAction ${isReposted ? "isReposted" : ""}`}
+          aria-label="Repost"
+          aria-pressed={!!isReposted}
+          onClick={() => onRepostToggle(post)}
+        >
+          <RepeatRoundedIcon />
+          {post.reposts_count || 0}
+        </button>
 
-          </div>
+        <button
+          type="button"
+          className={`postAction ${isBookmarked ? "isSaved" : ""}`}
+          aria-label="Save post"
+          aria-pressed={!!isBookmarked}
+          onClick={() => onBookmarkToggle(post)}
+        >
+          {isBookmarked ? <BookmarkRoundedIcon /> : <BookmarkBorderRoundedIcon />}
+          {post.bookmarks_count || 0}
+        </button>
 
-          {/* <div className="O">
-            <SendIcon style={{ color: "var(--text-primary)" }} />
-            <p style={{ color: "var(--text-primary)" }}>0</p>
-          </div> */}
-        </div>
+        <span className="postViews">{Number(post.views_count || 0).toLocaleString()} views</span>
       </div>
 
       {/* fullscreen image lightbox */}
@@ -449,6 +402,6 @@ const displayUsername = post.author_type === "business"
           onCommentAdded={() => setLocalCommentsCount(prev => prev + 1)}
         />
       )}
-    </div>
+    </article>
   );
 }

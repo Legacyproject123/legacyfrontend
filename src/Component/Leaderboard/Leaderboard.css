@@ -1,8 +1,7 @@
 .leaderboardPage {
-  max-width: 680px;
+  max-width: 620px;
   margin: 0 auto;
-  padding: 1rem 1rem 4rem;
-  background: var(--bg);
+  padding: 20px 16px 64px;
   min-height: 100vh;
 }
 
@@ -10,15 +9,19 @@
 .leaderboardHeader {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0.5rem 0 1rem;
+  gap: 6px;
+  padding: 0 0 18px;
+  flex-wrap: wrap;
 }
 
 .leaderboardHeader h2 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--accent);
+  font-size: 40px;
+  font-weight: 400;
+  color: var(--text-primary);
   margin: 0;
+  font-family: var(--display);
+  font-size-adjust: none;
+  line-height: 1.05;
 }
 
 /* ── Tabs ── */
@@ -27,28 +30,31 @@
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-bottom: 4px;
-  margin-bottom: 1rem;
+  padding: 0 22px;
+  margin: 0 -16px 22px;
 }
 
 .leaderboardTab {
   flex-shrink: 0;
-  padding: 8px 14px;
-  border-radius: 20px;
-  border: 1.5px solid var(--border);
-  background: var(--bg-card);
+  padding: 0 16px;
+  border-radius: 999px;
+  border: none;
+  background: none;
   color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 400;
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--border);
+  min-height: 38px;
 }
 
 .leaderboardTab.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
+  background: var(--accent-light);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--orchid);
+  font-weight: 700;
 }
 
 /* ── Podium ── */
@@ -56,12 +62,11 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 1rem;
-  padding: 1.5rem 1rem;
-  background: var(--bg-card);
-  border-radius: 16px;
-  border: 1.5px solid var(--border);
-  margin-bottom: 1rem;
+  gap: 20px;
+  padding: 34px 16px 28px;
+  background: var(--orchid);
+  border-radius: 100px var(--radius) var(--radius) var(--radius);
+  margin-bottom: 22px;
 }
 
 .podiumCard {
@@ -80,11 +85,11 @@
 .podiumCard.rank3 { order: 3; }
 
 .podiumName {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--on-orchid);
   margin: 0;
-  max-width: 80px;
+  max-width: 92px;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -92,9 +97,9 @@
 }
 
 .podiumScore {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--accent);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--on-orchid);
   margin: 0;
 }
 
@@ -102,53 +107,58 @@
 .leaderboardList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
 
 .leaderboardItem {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--bg-card);
-  border-radius: 12px;
-  border: 1.5px solid var(--border);
+  background: none;
+  border-radius: var(--radius);
   padding: 12px;
   cursor: pointer;
   transition: background 0.2s;
+  margin: 0 -12px;
 }
 
 .leaderboardItem:hover { background: var(--accent-light); }
+
+/* ranks below the top three: follow the theme */
+.leaderboardItem > div:first-child {
+  background: var(--accent-light) !important;
+  color: var(--accent) !important;
+}
 
 .leaderboardItemInfo {
   flex: 1;
 }
 
 .leaderboardItemName {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 500;
   color: var(--text-primary);
   margin: 0;
 }
 
 .leaderboardItemUsername {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--text-secondary);
   margin: 0;
 }
 
 .leaderboardItemScore {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--accent);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
   margin: 0;
 }
 
 /* ── Hall of Fame ── */
 .hofPeriod {
-  background: var(--bg-card);
-  border-radius: 16px;
-  border: 1.5px solid var(--border);
-  padding: 1rem;
+  background: var(--accent-light);
+  border-radius: 64px var(--radius) var(--radius) var(--radius);
+  padding: 28px 24px;
   margin-bottom: 1rem;
 }
 
@@ -157,15 +167,15 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 1rem;
-  padding-bottom: 0.8rem;
-  border-bottom: 1.5px solid var(--border);
 }
 
 .hofPeriodHeader h3 {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--accent);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text-primary);
   margin: 0;
+  font-family: var(--display);
+  font-size-adjust: none;
 }
 
 .hofCategory {
@@ -173,11 +183,11 @@
 }
 
 .hofCategoryLabel {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 400;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
+  text-transform: none;
+  letter-spacing: 0;
   margin: 0 0 0.5rem;
 }
 
@@ -193,3 +203,15 @@
 }
 
 .hofEntry:hover { background: var(--accent-light); }
+
+/* Hall of Fame link */
+.leaderboardHeader > button:last-child:not(.backBtn) {
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 9px 16px !important;
+  font-size: 15px !important;
+}
+
+@media (max-width: 639px), (max-width: 1024px) and (orientation: portrait) {
+  .leaderboardPage { padding-bottom: calc(var(--tabbar-h) + 32px); }
+}

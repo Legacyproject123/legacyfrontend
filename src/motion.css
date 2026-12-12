@@ -1,0 +1,125 @@
+/* All of the app's motion. Short and small on purpose: things settle into place,
+   nothing bounces around. Skipped for people who ask their device for less motion.
+
+   - `translate` and `scale` are used instead of `transform`, so elements that
+     already have a transform keep it.
+   - animations fill `backwards` only: a filled translate would trap the
+     position: fixed popups that live inside posts and pages. */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-out: cubic-bezier(0.22, 0.8, 0.36, 1);
+    --quick: 160ms;
+    --calm: 320ms;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+  }
+  @keyframes riseIn {
+    from { opacity: 0; translate: 0 10px; }
+  }
+  @keyframes sheetIn {
+    from { opacity: 0; translate: 0 24px; }
+  }
+  @keyframes dropIn {
+    from { opacity: 0; translate: 0 -6px; }
+  }
+  @keyframes softPop {
+    0%   { scale: 0.7; }
+    55%  { scale: 1.15; }
+    100% { scale: 1; }
+  }
+
+  /* ── Pages: the page is the last thing inside #root, after the nav bar ── */
+  #root > :last-child { animation: fadeIn 240ms ease-out backwards; }
+
+  /* ── Content arriving in lists ── */
+  .userPostFeed,
+  .cartCard,
+  .cart-Card,
+  .shopProductCard,
+  .pickTile,
+  .suggestRow,
+  .trendCard,
+  .videoCard,
+  .userResultCard,
+  .orderCard,
+  .orderDetailCard,
+  .txItem,
+  .notifItem,
+  .conversationItem,
+  .leaderboardItem,
+  .podiumCard,
+  .hofPeriod,
+  .shopReviewItem,
+  .comment-item {
+    animation: riseIn var(--calm) var(--ease-out) backwards;
+  }
+
+  /* the first few follow each other; the rest are below the fold */
+  :is(.userPostFeed, .cartCard, .cart-Card, .shopProductCard, .pickTile, .suggestRow, .trendCard,
+      .videoCard, .userResultCard, .orderCard, .orderDetailCard, .txItem, .notifItem,
+      .conversationItem, .leaderboardItem, .podiumCard, .comment-item) {
+    &:nth-child(2) { animation-delay: 40ms; }
+    &:nth-child(3) { animation-delay: 80ms; }
+    &:nth-child(4) { animation-delay: 120ms; }
+    &:nth-child(5) { animation-delay: 160ms; }
+    &:nth-child(6) { animation-delay: 200ms; }
+  }
+
+  .messageBubbleWrapper { animation: riseIn 220ms var(--ease-out) backwards; }
+
+  /* ── Popups, menus and messages about what just happened ── */
+  .modalOverlay,
+  .modal-backdrop,
+  .comment-backdrop { animation: fadeIn var(--quick) ease-out backwards; }
+
+  .modalBox,
+  .compose-modal,
+  .comment-modal,
+  .postDetailModal { animation: sheetIn var(--calm) var(--ease-out) backwards; }
+
+  .searchDropdown,
+  .postMenuList { animation: dropIn var(--quick) var(--ease-out) backwards; }
+
+  .auth-card { animation: riseIn 420ms var(--ease-out) backwards; }
+
+  .orderNotice,
+  .reviewNotice,
+  .reviewDone,
+  .reviewSection,
+  .settingsSuccess,
+  .settingsError,
+  .guestBanner { animation: riseIn var(--calm) var(--ease-out) backwards; }
+
+  /* ── Like, repost and save ── */
+  .postAction:is(.isLiked, .isReposted, .isSaved) svg { animation: softPop var(--calm) var(--ease-out); }
+
+  .navBadge,
+  .convUnreadBadge { animation: softPop var(--calm) var(--ease-out); }
+
+  /* ── Touch and hover ── */
+  #root button { /* #root: so it wins over the per-button transitions, which miss scale */
+    transition:
+      background-color var(--quick) ease-out,
+      border-color var(--quick) ease-out,
+      color var(--quick) ease-out,
+      opacity var(--quick) ease-out,
+      box-shadow var(--quick) ease-out,
+      transform var(--quick) ease-out,
+      scale var(--quick) var(--ease-out);
+  }
+  button:active:not(:disabled) { scale: 0.97; }
+
+  input, textarea, select { transition: border-color var(--quick) ease-out; }
+
+  /* the other cards already lift on hover in their own styles */
+  @media (hover: hover) {
+    .cart-Card, .pickTile, .videoCard, .sellerCard { transition: translate var(--calm) var(--ease-out); }
+    :is(.cart-Card, .pickTile, .videoCard, .sellerCard):hover { translate: 0 -2px; }
+  }
+
+  /* ── Light and dark ── */
+  body { transition: background-color var(--calm) ease-out; }
+}

@@ -1,0 +1,104 @@
+/* One thing in focus, the rest blurred away behind it */
+.focusStage,
+.modalOverlay,
+.modal-backdrop,
+.comment-backdrop {
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  backdrop-filter: blur(22px) saturate(1.35);
+  background: var(--veil) !important;
+}
+
+.focusStage {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.focusItem {
+  position: absolute;
+  transform-origin: top left;
+  filter: drop-shadow(0 26px 44px var(--lift));
+}
+
+/* the copy stands on its own sheet, since the page no longer sits behind it */
+.focusCopy {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100%;
+  margin: 0 !important;
+}
+
+.focusCopy.conversationItem { background: var(--bg-card); }
+
+.focusCopy:is(.userPostFeed, .cartCard, .cart-Card, .pickTile, .shopProductCard):not(.isNote) {
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 12px var(--bg-card);
+}
+
+.focusCopy.userPostFeed:not(.isNote) { border-radius: calc(var(--sweep) * 0.6) var(--radius) var(--radius) var(--radius); }
+.focusCopy:is(.cartCard, .cart-Card, .pickTile, .shopProductCard) { border-radius: 60px 14px 14px 14px; }
+
+.focusMenu {
+  position: absolute;
+  width: 230px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+  box-shadow: 0 18px 50px -10px var(--lift);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+}
+
+.focusMenu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  padding: 0 18px;
+  background: none;
+  color: var(--text-primary);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.focusMenu button + button { border-top: 1px solid var(--border); }
+.focusMenu button:hover,
+.focusMenu button:focus-visible { background: var(--accent-light); outline: none; }
+.focusMenu .isDanger { color: var(--danger); }
+
+/* holding should lift the item, not start a text selection or the phone's own menu */
+@media (hover: none) {
+  .userPostFeed, .conversationItem, .messageBubble, .cartCard, .cart-Card, .pickTile, .shopProductCard {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes veilIn {
+    from { opacity: 0; }
+  }
+  @keyframes menuIn {
+    from { opacity: 0; transform: scale(0.3); }
+  }
+  @keyframes popupIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.9); }
+  }
+
+  .focusStage { animation: veilIn 220ms ease-out; transition: opacity 240ms ease-in; }
+  .focusMenu { animation: menuIn 420ms cubic-bezier(0.25, 1.35, 0.45, 1) 60ms backwards; transition: opacity 120ms, transform 200ms; }
+  .focusStage.isClosing .focusMenu { opacity: 0; transform: scale(0.6); }
+  .focusStage.isClosing { opacity: 0.0; transition-delay: 60ms; }
+
+  .modalBox,
+  .compose-modal,
+  .comment-modal,
+  .postDetailModal { animation: popupIn 460ms cubic-bezier(0.25, 1.25, 0.45, 1) backwards !important; }
+}

@@ -21,18 +21,30 @@ import HallOfFame from "./Component/Leaderboard/HallOfFame";
 import ForgotPassword from "./Component/Authentication/ForgotPassword";
 import VerifyEmail from "./Component/Authentication/VerifyEmail";
 import Reels from "./Component/Search/Reels"
+import OrbField from "./Component/Effects/OrbField"
+import FocusLift from "./Component/Effects/FocusLift"
+import { startLiveTouches } from "./Component/Effects/liveTouches"
+import "./Component/Effects/effects.css"
+import "./wide.css"
+import { useEffect } from "react"
 
 function Layout() {
   const location = useLocation();
   const hideNav = location.pathname === "/usersignIn" ||
                 location.pathname === "/forgot-password" ||
                 location.pathname === "/verify-email" ||
-                location.pathname.startsWith("/product") ||
                 location.pathname.startsWith("/reels") 
                 
 
+  const isAuthPage = ["/usersignIn", "/forgot-password", "/verify-email"].includes(location.pathname);
+
+  useEffect(() => startLiveTouches(), []);
+
   return (
     <>
+      <div className="ambientLight" aria-hidden="true"><span /><span /><span /></div>
+      <FocusLift />
+      {isAuthPage && <OrbField layout="auth" className="authOrbs" />}
       {!hideNav && <NavBar />}
       <Routes>
         <Route path="/" element={<Home />} />
@@ -62,10 +74,10 @@ function Layout() {
           }
         />
         <Route
-          path="/Cart"
+          path="/bookmarks"
           element={
             <ProtectedRoute>
-              <Route path="/bookmarks" element={<Bookmarks />} />
+              <Bookmarks />
             </ProtectedRoute>
           }
         />

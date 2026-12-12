@@ -3,17 +3,19 @@ import { useNavigate } from "react-router-dom"
 import axios from "axios"
 import { API_URL } from "../Authentication/Authentication"
 import UserAvatar from "../Common/UserAvatar"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
-import EmojiEventsIcon from "@mui/icons-material/EmojiEvents"
+import {
+  ArrowLeftIcon as ArrowBackIcon,
+  TrophyIcon as EmojiEventsIcon,
+} from "../Common/icons"
 import "./Leaderboard.css"
 
 const CATEGORY_LABELS = {
-  top_seller:   "🏪 Top Seller",
-  most_viewed:  "👁️ Most Viewed",
-  most_liked:   "❤️ Most Liked",
-  rising_star:  "⭐ Rising Star",
-  most_active:  "🔥 Most Active",
-  fan_favorite: "👑 Fan Favorite",
+  top_seller:   "Top Seller",
+  most_viewed:  "Most Viewed",
+  most_liked:   "Most Liked",
+  rising_star:  "Rising Star",
+  most_active:  "Most Active",
+  fan_favorite: "Fan Favorite",
 }
 
 const RANK_EMOJI = { 1: "🥇", 2: "🥈", 3: "🥉" }
@@ -50,7 +52,7 @@ export default function HallOfFame() {
           <ArrowBackIcon sx={{ fontSize: 20 }} />
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <EmojiEventsIcon sx={{ fontSize: 24, color: "#f5a623" }} />
+          <EmojiEventsIcon sx={{ fontSize: 24, color: "var(--star)" }} />
           <h2>Hall of Fame</h2>
         </div>
       </div>
@@ -74,7 +76,7 @@ export default function HallOfFame() {
       {periods.map((period, i) => (
         <div key={i} className="hofPeriod">
           <div className="hofPeriodHeader">
-            <EmojiEventsIcon sx={{ fontSize: 18, color: "#f5a623" }} />
+            <EmojiEventsIcon sx={{ fontSize: 18, color: "var(--star)" }} />
             <h3>
               {formatDate(period.start_date)} — {formatDate(period.end_date)}
             </h3>
@@ -94,7 +96,7 @@ export default function HallOfFame() {
                     onClick={() => navigate(`/profile/${w.username}`)}
                   >
                     <span style={{ fontSize: 20 }}>{RANK_EMOJI[w.rank]}</span>
-                    <UserAvatar avatar_url={w.avatar_url} size={36} />
+                    <UserAvatar avatar_url={w.avatar_url} name={w.name} size={36} />
                     <div>
                       <p style={{ margin: 0, fontWeight: 600, fontSize: 13, color: "var(--text-primary)" }}>
                         {w.name}

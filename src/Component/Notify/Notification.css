@@ -1,17 +1,16 @@
 .notificationsPage {
   min-height: 100vh;
-  background: var(--bg);
   display: flex;
   justify-content: center;
-  padding: 1rem;
+  padding: 24px 16px 64px;
 }
 
 .notificationsContainer {
   width: 100%;
-  max-width: 600px;
-  background: var(--bg-card);
-  border-radius: 16px;
-  overflow: hidden;
+  max-width: 560px;
+  background: none;
+  border-radius: 0;
+  overflow: visible;
   height: fit-content;
 }
 
@@ -19,45 +18,50 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
+  padding: 0 0 18px;
 }
 
 .notificationsHeader h2 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--accent);
+  font-size: 40px;
+  font-weight: 400;
+  color: var(--text-primary);
+  font-family: var(--display);
+  font-size-adjust: none;
+  line-height: 1.05;
 }
 
 .markAllBtn {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: none;
-  border: 1px solid var(--border);
+  background: var(--accent-light);
+  border: none;
   color: var(--accent);
-  border-radius: 20px;
-  padding: 4px 12px;
-  font-size: 12px;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 15px;
   cursor: pointer;
+  font-weight: 500;
 }
 
 .notifItem {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--accent-light);
+  gap: 14px;
+  padding: 13px 12px;
   cursor: pointer;
   transition: background 0.15s;
+  margin: 0 -12px;
+  border-radius: var(--radius);
 }
 
 .notifItem:hover { background: var(--accent-light); }
 
 .notifItem.unread {
   background: var(--accent-light);
-  border-left: 3px solid var(--accent);
 }
+
+.notifItem + .notifItem { margin-top: 4px; }
 
 .notifAvatar {
   position: relative;
@@ -68,14 +72,13 @@
   position: absolute;
   bottom: -2px;
   right: -2px;
-  background: var(--bg-card);
+  background: var(--bg);
   border-radius: 50%;
   width: 20px;
   height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
 }
 
 .notifContent {
@@ -86,13 +89,13 @@
 }
 
 .notifContent span {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--text-primary);
   line-height: 1.4;
 }
 
 .notifTime {
-  font-size: 11px !important;
+  font-size: 14px !important;
   color: var(--text-secondary) !important;
 }
 
@@ -100,8 +103,7 @@
   text-align: center;
   color: var(--text-secondary);
   padding: 2rem;
-  font-size
-  : 14px;
+  font-size: 16px;
 }
 
 /* ── Skeleton shimmer (shared, add once globally or per-file) ────────────────
@@ -126,4 +128,7 @@
 
 .skelCircle {
   border-radius: 50%;
+}
+@media (max-width: 639px), (max-width: 1024px) and (orientation: portrait) {
+  .notificationsPage { padding-bottom: calc(var(--tabbar-h) + 32px); }
 }

@@ -1,18 +1,21 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../Context/AuthContext";
 import { useMode } from "../Context/modeContext";
 import { useSocket } from "../Context/SocketContext";
 import { API_URL } from "../Authentication/Authentication";
 import UserAvatar from "../Common/UserAvatar";
-import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
-import CircleIcon from "@mui/icons-material/Circle";
-import SearchIcon from "@mui/icons-material/Search";
-import EditIcon from "@mui/icons-material/Edit";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import SendIcon from "@mui/icons-material/Send";
-import CloseIcon from "@mui/icons-material/Close";
+import {
+  MessageCircleIcon as ChatOutlinedIcon,
+  CircleSolidIcon as CircleIcon,
+  SearchIcon,
+  PlusIcon as AddRoundedIcon,
+  ArrowLeftIcon as ArrowBackIcon,
+  SendIcon,
+  XIcon as CloseIcon,
+} from "../Common/icons";
+import NewMessage from "./NewMessage";
 import "./Messages.css";
 
 // ── Skeleton components ───────────────────────────────────────────────────────
@@ -89,7 +92,6 @@ function ChatSkeleton() {
 export default function Messages() {
   const { user } = useAuth();
   const { socket, onlineUsers } = useSocket();
-  const navigate = useNavigate();
   const location = useLocation();
   const { mode } = useMode();
 
@@ -97,9 +99,6 @@ export default function Messages() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [showNewMessage, setShowNewMessage] = useState(false);
-  const [userSearch, setUserSearch] = useState("");
-  const [userResults, setUserResults] = useState([]);
-  const [userSearching, setUserSearching] = useState(false);
 
   const [activeConvId, setActiveConvId] = useState(null);
   const [activeConv, setActiveConv] = useState(null);
@@ -126,12 +125,6 @@ export default function Messages() {
       ? "business"
       : "personal"
   );
-
-  useEffect(() => {
-    if (!user) navigate("/auth");
-  }, [user]);
-
-  if (!user) return null;
 
   const openConvRef = useRef(location.state?.openConversation || null);
   const openTabRef = useRef(location.state?.tab || null);
@@ -270,28 +263,6 @@ useEffect(() => {
     }
   }, [searchText, messages]);
 
-  // ── user search (new message) ─────────────────────────────────────────
-  useEffect(() => {
-    if (!userSearch.trim()) {
-      setUserResults([]);
-      return;
-    }
-    const timeout = setTimeout(async () => {
-      setUserSearching(true);
-      try {
-        const res = await axios.get(
-          `${API_URL}/search?q=${userSearch}&type=users`,
-        );
-        setUserResults(res.data.users || []);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setUserSearching(false);
-      }
-    }, 400);
-    return () => clearTimeout(timeout);
-  }, [userSearch]);
-
   // ── handlers ──────────────────────────────────────────────────────────
   const openConversation = (conv) => {
     setActiveConvId(conv.id);
@@ -317,9 +288,10 @@ useEffect(() => {
       setActiveConvId(conv.id);
       setActiveConv(conv);
       setShowNewMessage(false);
-      setUserSearch("");
+      return true;
     } catch (err) {
       console.error(err);
+      return false;
     }
   };
 
@@ -397,7 +369,7 @@ const handleSend = () => {
 
   const highlight = (text, query) => {
     if (!query.trim()) return text;
-    const parts = text.split(new RegExp(`(${query})`, "gi"));
+    const parts = text.split(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
     return parts.map((part, i) =>
       part.toLowerCase() === query.toLowerCase() ? (
         <mark
@@ -439,42 +411,47 @@ const handleSend = () => {
 
   return (
     <div className="igLayout">
+      {showNewMessage && (
+        <NewMessage
+          conversations={conversations}
+          onOpenConversation={openConversation}
+          onPick={handleStartConversation}
+          onClose={() => setShowNewMessage(false)}
+        />
+      )}
+
       {/* ── LEFT: conversation list ── */}
       <div className={`igLeft ${activeConvId ? "hidden-mobile" : ""}`}>
         <div className="messagesHeader">
           <h2>Messages</h2>
           <button
             className="newMessageBtn"
-            onClick={() => setShowNewMessage(!showNewMessage)}
+            aria-label="New message"
+            onClick={() => setShowNewMessage(true)}
             title="New message"
           >
-            <EditIcon sx={{ fontSize: 20 }} />
+            <AddRoundedIcon sx={{ fontSize: 26 }} />
           </button>
         </div>
 
         <div className="messagesModeLabel">
-          {mode === "business" ? "🏪 Shop DM" : "💬 Personal DM"}
+          {mode === "business" ? "Shop messages" : "Personal messages"}
         </div>
 
         <div className="messagesSearchBar">
           <SearchIcon sx={{ fontSize: 18, color: "var(--text-secondary)" }} />
           <input
             type="text"
-            placeholder={showNewMessage ? "Search users..." : "Search conversations..."}
-            value={showNewMessage ? userSearch : search}
-            onChange={(e) =>
-              showNewMessage ? setUserSearch(e.target.value) : setSearch(e.target.value)
-            }
+            placeholder="Search your chats"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
             className="messagesSearchInput"
           />
-          {(search || userSearch) && (
+          {search && (
             <button
               className="messagesSearchClear"
-              onClick={() => {
-                setSearch("");
-                setUserSearch("");
-                setUserResults([]);
-              }}
+              aria-label="Clear search"
+              onClick={() => setSearch("")}
             >
               ✕
             </button>
@@ -482,94 +459,61 @@ const handleSend = () => {
         </div>
 
         <div className="conversationsList">
-          {/* ── new message user results ── */}
-          {showNewMessage && (
-            <>
-              {userSearching && <p className="messagesStatus">Searching...</p>}
-              {!userSearching && userSearch && userResults.length === 0 && (
-                <p className="messagesStatus">No users found.</p>
+          {/* ── existing conversations ── */}
+          {loading && <ConversationListSkeleton />}
+
+          {!loading && filtered.length === 0 && (
+            <div className="messagesEmpty">
+              <ChatOutlinedIcon sx={{ fontSize: 48, color: "var(--accent-mid)" }} />
+              {search ? (
+                <p>No conversations found for "<strong>{search}</strong>"</p>
+              ) : (
+                <p>No chats yet. Tap the plus to message someone.</p>
               )}
-              {userResults.map((u) => (
-                <div
-                  key={u.id}
-                  className="conversationItem"
-                  onClick={() => handleStartConversation(u.id)}
-                >
-                  <div className="convAvatar">
-                    <UserAvatar avatar_url={u.avatar_url} size={48} />
-                  </div>
-                  <div className="convInfo">
-                    <div className="convTopRow">
-                      <p className="convName">{u.name}</p>
-                    </div>
-                    <div className="convBottomRow">
-                      <p className="convLastMessage">@{u.username}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </>
+            </div>
           )}
 
-          {/* ── existing conversations ── */}
-          {!showNewMessage && (
-            <>
-              {loading && <ConversationListSkeleton />}
-
-              {!loading && filtered.length === 0 && (
-                <div className="messagesEmpty">
-                  <ChatOutlinedIcon sx={{ fontSize: 48, color: "var(--accent-mid)" }} />
-                  {search ? (
-                    <p>No conversations found for "<strong>{search}</strong>"</p>
-                  ) : (
-                    <p>No conversations yet.</p>
+          {!loading &&
+            filtered.map((conv) => (
+              <div
+                key={conv.id}
+                className={`conversationItem ${conv.unread_count > 0 ? "unread" : ""} ${activeConvId === conv.id ? "active" : ""}`}
+                onClick={() => openConversation(conv)}
+              >
+                <div className="convAvatar">
+                  <UserAvatar avatar_url={conv.other_avatar} name={conv.other_name} size={48} />
+                  {conv.other_online && (
+                    <CircleIcon
+                      sx={{
+                        fontSize: 12,
+                        color: "var(--repost)",
+                        position: "absolute",
+                        bottom: 0,
+                        right: 0,
+                        background: "var(--bg-card)",
+                        borderRadius: "50%",
+                      }}
+                    />
                   )}
                 </div>
-              )}
-
-              {!loading &&
-                filtered.map((conv) => (
-                  <div
-                    key={conv.id}
-                    className={`conversationItem ${conv.unread_count > 0 ? "unread" : ""} ${activeConvId === conv.id ? "active" : ""}`}
-                    onClick={() => openConversation(conv)}
-                  >
-                    <div className="convAvatar">
-                      <UserAvatar avatar_url={conv.other_avatar} size={48} />
-                      {conv.other_online && (
-                        <CircleIcon
-                          sx={{
-                            fontSize: 12,
-                            color: "#17bf63",
-                            position: "absolute",
-                            bottom: 0,
-                            right: 0,
-                            background: "var(--bg-card)",
-                            borderRadius: "50%",
-                          }}
-                        />
-                      )}
-                    </div>
-                    <div className="convInfo">
-                      <div className="convTopRow">
-                        <p className="convName">{conv.other_name}</p>
-                        <span className="convTime">
-                          {conv.last_message_at ? formatTime(conv.last_message_at) : ""}
-                        </span>
-                      </div>
-                      <div className="convBottomRow">
-                        <p className="convLastMessage">
-                          {conv.last_message || "Say hello!"}
-                        </p>
-                        {conv.unread_count > 0 && (
-                          <span className="convUnreadBadge">{conv.unread_count}</span>
-                        )}
-                      </div>
-                    </div>
+                <div className="convInfo">
+                  <div className="convTopRow">
+                    <p className="convName">{conv.other_name}</p>
+                    <span className="convTime">
+                      {conv.last_message_at ? formatTime(conv.last_message_at) : ""}
+                    </span>
                   </div>
-                ))}
-            </>
-          )}
+                  <div className="convBottomRow">
+                    <p className="convLastMessage">
+                      {conv.last_message || "Say hello!"}
+                    </p>
+                    {conv.unread_count > 0 && (
+                      <span className="convUnreadBadge">{conv.unread_count}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
         </div>
       </div>
 
@@ -612,12 +556,12 @@ const handleSend = () => {
                 activeConv && (
                   <div className="convHeaderInfo">
                     <div style={{ position: "relative", display: "inline-block" }}>
-                      <UserAvatar avatar_url={activeConv.other_avatar} size={38} />
+                      <UserAvatar avatar_url={activeConv.other_avatar} name={activeConv.other_name} size={38} />
                       {isOnline && (
                         <CircleIcon
                           sx={{
                             fontSize: 11,
-                            color: "#17bf63",
+                            color: "var(--repost)",
                             position: "absolute",
                             bottom: 0,
                             right: 0,

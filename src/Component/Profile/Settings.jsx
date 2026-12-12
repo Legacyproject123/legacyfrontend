@@ -4,14 +4,16 @@ import axios from 'axios'
 import { useAuth } from '../Context/AuthContext'
 import { useTheme } from '../Context/ThemeContext'
 import { API_URL } from '../Authentication/Authentication'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined'
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
-import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
-import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
-import LogoutIcon from '@mui/icons-material/Logout'
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import './Profile'
+import {
+  ArrowLeftIcon as ArrowBackIcon,
+  UserRoundIcon as PersonOutlinedIcon,
+  LockIcon as LockOutlinedIcon,
+  MoonIcon as DarkModeOutlinedIcon,
+  SunIcon as LightModeOutlinedIcon,
+  LogOutIcon as LogoutIcon,
+  CircleCheckIcon as CheckCircleOutlineIcon,
+} from "../Common/icons"
+import './profile.css'
 
 export default function Settings() {
   const {user, login, logout } = useAuth()
@@ -21,9 +23,7 @@ export default function Settings() {
   // Account form
   const [accountForm, setAccountForm] = useState({
     name:     user?.name     || '',
-    email:    user?.email    || '',
     phone:    user?.phone    || '',
-    dob:      user?.dob      || '',
     location: user?.location || '',
     website:  user?.website  || '',
     bio:      user?.bio      || '',
@@ -66,8 +66,8 @@ export default function Settings() {
     if (passForm.new_password !== passForm.confirm_password) {
       setPassError('Passwords do not match'); return
     }
-    if (passForm.new_password.length < 6) {
-      setPassError('Password must be at least 6 characters'); return
+    if (passForm.new_password.trim().length < 8) {
+      setPassError('Password must be at least 8 characters'); return
     }
     setPassSaving(true); setPassError(''); setPassSuccess(false)
     try {
@@ -85,14 +85,6 @@ export default function Settings() {
     }
   }
 
-// wherever your logout button lives, replace the direct logout() call with this:
-const handleLogout = async () => {
-  await axios.post(`${API_URL}/auth/logout`).catch(() => {})
-  logout()
-  navigate("/usersignIn")
-}
-
-
   return (
     <div className="settingsPage">
 
@@ -107,7 +99,7 @@ const handleLogout = async () => {
       {/* Account */}
       <div className="settingsSection">
         <div className="settingsSectionHeader">
-          <PersonOutlinedIcon sx={{ fontSize: 20, color: '#61027b' }} />
+          <PersonOutlinedIcon sx={{ fontSize: 20, color: 'var(--accent)' }} />
           <h3>Account Information</h3>
         </div>
         <div className="settingsGrid">
@@ -118,19 +110,13 @@ const handleLogout = async () => {
           </div>
           <div className="settingsField">
             <label>Email</label>
-            <input name="email" type="email" value={accountForm.email}
-              onChange={handleAccountChange} placeholder="email@example.com" />
+            <input type="email" value={user?.email || ''} disabled
+              title="Your student email cannot be changed" />
           </div>
           <div className="settingsField">
             <label>Phone</label>
             <input name="phone" value={accountForm.phone}
               onChange={handleAccountChange} placeholder="08012345678" />
-          </div>
-          <div className="settingsField">
-            <label>Date of Birth</label>
-            <input name="dob" type="date"
-              value={accountForm.dob?.slice(0, 10) || ''}
-              onChange={handleAccountChange} />
           </div>
           <div className="settingsField">
             <label>Location</label>
@@ -166,7 +152,7 @@ const handleLogout = async () => {
       {/* Password */}
       <div className="settingsSection">
         <div className="settingsSectionHeader">
-          <LockOutlinedIcon sx={{ fontSize: 20, color: '#61027b' }} />
+          <LockOutlinedIcon sx={{ fontSize: 20, color: 'var(--accent)' }} />
           <h3>Change Password</h3>
         </div>
         <div className="settingsField">
@@ -204,8 +190,8 @@ const handleLogout = async () => {
       <div className="settingsSection">
         <div className="settingsSectionHeader">
           {theme === 'dark'
-            ? <DarkModeOutlinedIcon sx={{ fontSize: 20, color: '#61027b' }} />
-            : <LightModeOutlinedIcon sx={{ fontSize: 20, color: '#61027b' }} />
+            ? <DarkModeOutlinedIcon sx={{ fontSize: 20, color: 'var(--accent)' }} />
+            : <LightModeOutlinedIcon sx={{ fontSize: 20, color: 'var(--accent)' }} />
           }
           <h3>Appearance</h3>
         </div>
@@ -230,8 +216,12 @@ const handleLogout = async () => {
         </div>
       </div>
 
+      <button className="settingsSaveBtn" onClick={() => navigate('/bookmarks')}>
+        My Bookmarks
+      </button>
+
       {/* Logout */}
-      <button className="settingsLogoutBtn" onClick={handleLogout}>
+      <button className="settingsLogoutBtn" onClick={logout}>
         <LogoutIcon sx={{ fontSize: 18 }} />
         Log Out
       </button>

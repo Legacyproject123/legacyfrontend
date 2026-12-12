@@ -42,7 +42,11 @@ if (event.request.headers.get("accept")?.includes("text/html")) return
 if (url.pathname.startsWith("/api/")) return
 
 // ── skip external origins (Render, Neon, Cloudinary, etc.) ───────
-if (url.hostname !== self.location.hostname) return
+// compare origins: a local API shares the hostname but not the port
+if (url.origin !== self.location.origin) return
+
+// ── local development: dev files keep their names, so a cached copy goes stale ──
+if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return
 
 // ── cache-first for static assets (JS, CSS, images, fonts) ───────
 event.respondWith(
@@ -54,7 +58,7 @@ if (!res || res.status !== 200 || res.type !== "basic") return res
 const clone = res.clone()
 caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone))
 return res
-})
+}).catch(() => Response.error())
 })
 )
 })

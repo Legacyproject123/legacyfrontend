@@ -1,541 +1,592 @@
-.homeMain {
+/* ── Greeting ── */
+.homeHero {
+  position: relative;
   display: flex;
-  width: 99%;
-  min-height: 100vh; 
-  background-color: var(--bg);
-  padding: 0.4em 0.4em 1em 0.4em;
-  gap: 0.4em;
+  align-items: center;
+  max-width: 1192px;
+  height: 380px;
+  margin: 8px auto 0;
+  overflow: hidden;
+  border-radius: var(--radius) var(--radius) var(--radius) 130px;
+  background: var(--orchid);
+  color: var(--on-orchid);
 }
 
-.topAccSection {
-  width: 23%;
-  height: 100vh;
-  background-color: var(--bg);
-  padding: 1em;
-  position: fixed;
-  left: 0;
-  top: 10vh;
+.homeHeroWords {
+  position: relative;
+  padding: 0 0 0 64px;
+  pointer-events: none; /* so the orbs feel the pointer through the words */
+}
+
+.homeHeroGreeting { font-size: 68px; line-height: 1; }
+.homeHeroGreeting span { display: block; }
+
+.homeHeroLine {
+  max-width: 320px;
+  margin-top: 16px;
+  font-size: 18px;
+}
+
+.homeHeroButtons {
+  display: flex;
+  gap: 10px;
+  margin-top: 26px;
+  pointer-events: auto;
+}
+
+.heroButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  border: none;
+  border-radius: 999px;
+  padding: 0 24px;
+  background: color-mix(in srgb, var(--bg-card) 42%, transparent);
+  color: var(--on-orchid);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.heroButton:hover { background: color-mix(in srgb, var(--bg-card) 62%, transparent); }
+.heroButton.isMain { padding: 0 24px 0 18px; background: var(--on-orchid); color: var(--orchid); font-weight: 700; }
+a.heroButton.isMain { padding-left: 24px; }
+.heroButton.isMain:hover { background: color-mix(in srgb, var(--on-orchid) 88%, var(--orchid)); }
+
+/* ── Shops, on phones ── */
+.shopRow { display: none; }
+
+.shopRowItem {
+  flex: 0 0 74px;
+  border: none;
+  background: none;
+  text-align: center;
+  cursor: pointer;
+}
+
+.shopRowPhoto {
+  display: inline-block;
+  border-radius: 50%;
+  padding: 4px;
+  background: linear-gradient(140deg, var(--orchid), var(--accent-mid) 45%, var(--star)) border-box;
+  -webkit-mask: none;
+}
+
+.shopRowPhoto > * { box-shadow: 0 0 0 3px var(--bg); }
+
+.shopRowName {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Page layout: side columns stay put while the feed scrolls ── */
+.homeMain {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 500px) 300px;
+  justify-content: space-between;
+  gap: 32px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.homeSide {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-height: calc(100vh - var(--nav-h) - 24px);
+  padding-bottom: 24px;
   overflow-y: auto;
   scrollbar-width: none;
 }
 
-.topAccSection h1 {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--accent);
-  margin-bottom: 0.5em;
-}
+.homeSide::-webkit-scrollbar { display: none; }
 
-.topVendorSection {
-  border-radius: 12px;
-  background-color: var(--bg-card);
-  border: 1.5px solid var(--border);
-  padding: 0.5em;
-  margin-bottom: 1em;
-}
-
-.vendorAcc {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.4em 0.3em;
-  border-bottom: 1px solid var(--accent-light);
-}
-
-.vendorAcc:last-child { border-bottom: none; }
-
-.vendorProfileAccount {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  overflow: hidden;
-}
-
-.fllw-Icon-Btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.fllw-Icon-Btn button {
-  background: var(--bg-card);
-  color: var(--accent);
-  border-radius: 20px;
-  border: 1.5px solid var(--border);
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.fllw-Icon-Btn button:hover {
-  background: var(--accent);
-  color: #fff;
-}
-.pUsername{
+.sideTitle {
+  margin: 0 0 12px;
   color: var(--text-primary);
-}
-/* ── Feed ── */
-.feedsSection {
-  width: 40%;
-  background-color: var(--bg);
-  padding: 0.4em;
-  margin-left: 25%;
+  font-family: var(--display);
+  font-size: 25px;
+  font-size-adjust: none;
+  font-weight: 400;
+  line-height: 1.1;
 }
 
-.userPostFeed {
+.sideNote {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* ── Shops and people to follow ── */
+.suggestList {
   display: flex;
   flex-direction: column;
-  background: var(--bg-card);
-  border-radius: 12px;
-  border: 1.5px solid var(--border);
-  padding: 1em;
-  margin-bottom: 0.8em;
+  gap: 16px;
 }
 
-.profileNview {
+.suggestRow {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.4em;
+  gap: 10px;
 }
 
-.profileNview div {
+.suggestLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestText { min-width: 0; }
+
+.suggestName {
   display: flex;
   align-items: center;
   gap: 4px;
-}
-
-.postFeedActivity {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6em;
-  margin-left: 0;
-}
-
-.postFeedActivity > p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
-  word-break: break-word;
   color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
 }
 
-/* ── Media ── */
+.suggestName > span,
+.suggestMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestMeta {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.suggestMeta svg {
+  color: var(--star);
+  font-size: 14px;
+  vertical-align: -2px;
+}
+
+.followBtn,
+.followingBtn {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.followBtn { background: var(--accent-light); color: var(--accent); }
+.followBtn:hover { background: var(--orchid); color: var(--on-orchid); }
+.followingBtn { background: transparent; color: var(--text-secondary); }
+.followingBtn:hover { color: var(--text-primary); }
+
+/* ── Trending ── */
+.trendWords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-bottom: 18px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.trendPost {
+  display: block;
+  width: 100%;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trendPost + .trendPost { margin-top: 18px; }
+
+.trendAuthor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.trendText {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.trendPost:hover .trendText { color: var(--accent); }
+
+/* ── Product tiles ── */
+.pickGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 12px;
+}
+
+.pickStrip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pickStrip .pickTile { flex: 0 0 136px; }
+
+.pickTile {
+  min-width: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pickImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+  border-radius: 56px 14px 14px 14px;
+  background: var(--accent-light);
+  object-fit: cover;
+}
+
+.pickName {
+  display: block;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pickPrice {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ── Posts ──
+   No cards. A photo opens the post with the logo's sweep cut into one corner,
+   top left on one post and bottom right on the next. A post with no photo sits
+   on an orchid sheet of its own with the same corner. */
+.feedsSection { min-width: 0; }
+
+.userPostFeed,
+.feedCard,
+.skeleton-card { margin-bottom: 52px; }
+
+.userPostFeed.isNote {
+  margin-left: 36px;
+  border-radius: 84px var(--radius) var(--radius) var(--radius);
+  padding: 30px 24px 18px 34px;
+  background: var(--accent-light);
+}
+
+.postHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.isNote .postHeader { margin-top: 0; }
+
+.postAuthor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.postAuthorName {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--display);
+  font-size: 28px;
+  font-size-adjust: none;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.postAuthorKind {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.postAuthorKind svg { font-size: 15px; }
+
+.postMenuBtn {
+  display: flex;
+  flex-shrink: 0;
+  margin: 0 -8px 0 auto;
+  border: none;
+  border-radius: 50%;
+  padding: 10px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.postMenuBtn:hover { background: var(--accent-light); }
+
+.postText {
+  margin-top: 8px;
+  color: var(--text-primary);
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .ImgOrVideo {
   width: 100%;
-  border-radius: 1em;
   overflow: hidden;
-  background-color: transparent;
- 
+  border-radius: var(--sweep) var(--radius) var(--radius) var(--radius);
+  background: var(--accent-light);
+}
+
+/* a video keeps the top corner: its sound button lives at the bottom right */
+.userPostFeed:nth-of-type(even) .ImgOrVideo:not(.isVideo) {
+  border-radius: var(--radius) var(--radius) var(--sweep) var(--radius);
 }
 
 .ImgOrVideo img,
 .ImgOrVideo video {
- width: 100%;
-max-height: 55vh;
-aspect-ratio: 4 / 5;  /* Instagram-style square-ish */
-object-fit: cover;
-border-radius: 1em;
-display: block;
-}
-
-/* ── Engagement ── */
-.engagementContainer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: block;
   width: 100%;
-  padding-top: 0.6em;
-  border-top: 1px solid var(--accent-light);
-}
-
-.engagementContainer .S {
-  display: flex;
-  align-items: center;
-  gap: 0.8em;
-}
-
-.S div, .engagementContainer .O {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  cursor: pointer;
-  color: var(--accent);
-}
-
-.S p, .O p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text-primary);
-}
-
-/* ── Trending ── */
-.trendingSection {
-  width: 30%;
-  height: 100vh;
-  padding: 1em;
-  gap: 1.5em;
-  background-color: var(--bg);
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  right: 0;
-  top: 10vh;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.trendingSection h1 {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--accent);
-  margin-bottom: 0.5em;
-}
-
-.trends {
-  display: flex;
-  flex-direction: column;
-  background-color: var(--bg-card);
-  border: 1.5px solid var(--border);
-  border-radius: 12px;
-  padding: 0.8em;
-  text-align: center;
-  margin-top: 0.3em;
-  gap: 0.4em;
-}
-
-.trends h4 {
-  color: var(--accent);
-  font-size: 0.95rem;
-}
-
-.trends p {
-  text-align: start;
-  font-size: 13px;
-  color: var(--text-primary);
-}
-
-.trendsAcc {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.shortCartSection {
-  height: 40vh;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-/* ── Mini Carousel ── */
-.mini-carousel {
-  width: 100%;
-  height: 82%;
-  overflow: hidden;
-  border-radius: 16px;
-  position: relative;
-}
-
-.mini-track {
-  display: flex;
-  transition: transform 0.4s ease;
-  height: 100%;
-}
-
-.mini-slide {
-  min-width: 100%;
-  position: relative;
-}
-
-.bg {
-  width: 100%;
-  height: 100%;
+  max-height: 60vh;
+  aspect-ratio: 1 / 1.06;
   object-fit: cover;
 }
 
-.overlay {
-  position: absolute;
-  inset: 0;
-  height: 90%;
-  background: rgba(97, 2, 123, 0.4);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 10px;
-}
+/* in the profile popup a text post already has a sheet around it */
+.postDetailModal .userPostFeed { margin-bottom: 8px; }
+.postDetailModal .userPostFeed.isNote { margin-left: 0; }
 
-.user {
+/* ── Post actions ── */
+.postActions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: white;
-  font-size: 14px;
+  gap: 4px;
+  margin: 8px -8px 0;
 }
 
-.dots {
+.postAction,
+.postViews {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.postAction {
+  border: none;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.postAction svg { font-size: 22px; }
+.postAction:hover { color: var(--text-primary); }
+.postAction.isLiked { color: var(--like); }
+.postAction.isReposted { color: var(--repost); }
+.postAction.isSaved { color: var(--accent); }
+.postViews { margin-left: auto; font-size: 13px; }
+
+/* ── Feed messages ── */
+.feedNote {
+  padding: 24px 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-align: center;
+}
+
+.feedLoadingMore {
   display: flex;
   justify-content: center;
-  margin-top: 5px;
+  gap: 6px;
+  padding: 16px;
 }
 
-.dot {
-  width: 5px;
-  height: 5px;
-  background: rgba(255,255,255,0.5);
-  border-radius: 50%;
-  margin: 2px;
-  cursor: pointer;
+/* ── Saved posts page ── */
+.bookmarksPage {
+  max-width: 580px;
+  margin: 0 auto;
+  padding: 32px 0 64px;
 }
 
-.dot.active { background: white; }
+.bookmarksPage h1 {
+  margin-bottom: 16px;
+  font-family: var(--display);
+  font-size: 38px;
+  font-size-adjust: none;
+  font-weight: 400;
+}
 
-/* ── FAB ── */
+/* ── New post button ── */
 .fab-create {
   position: fixed;
-  bottom: 28px;
   right: 28px;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  cursor: pointer;
+  bottom: 28px;
+  z-index: 15;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 16px rgba(97, 2, 123, 0.3);
-  z-index: 900;
-  transition: transform 0.15s ease, background 0.2s;
-}
-
-.fab-create:hover {
-  transform: scale(1.08);
-  background: var(--accent-mid);
-}
-
-/* ── Comment Section ── */
-.commentSection {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6em;
-  margin-top: 0.5em;
-  padding-top: 0.5em;
-  border-top: 1px solid var(--accent-light);
-}
-
-.commentInputRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.commentInput {
-  flex: 1;
-  padding: 8px 12px;
-  border-radius: 20px;
-  border: 1.5px solid var(--border);
-  background: var(--accent-light);
-  color: var(--text-primary);
-  font-size: 14px;
-  outline: none;
-}
-
-.commentInput::placeholder { color: var(--text-secondary); }
-.commentInput:focus { border-color: var(--accent); }
-
-.commentPostBtn {
-  background: var(--accent);
-  color: #fff;
+  width: 54px;
+  height: 54px;
   border: none;
-  border-radius: 20px;
-  padding: 7px 16px;
-  font-size: 13px;
-  font-weight: 600;
+  border-radius: 50%;
+  background: var(--orchid);
+  color: var(--on-orchid);
+  box-shadow: 0 6px 20px rgba(44, 26, 51, 0.18);
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background-color 0.2s ease;
 }
 
-.commentPostBtn:hover { background: var(--accent-mid); }
-.commentPostBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+.fab-create:hover { background: var(--orchid-hover); }
 
-.commentItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.commentContent {
-  background: var(--accent-light);
-  border-radius: 12px;
-  padding: 6px 12px;
-  flex: 1;
-}
-
-.commentContent strong {
-  font-size: 13px;
-  display: block;
-  margin-bottom: 2px;
-  color: var(--accent);
-}
-
-.commentContent p {
-  margin: 0;
-  font-size: 14px;
-  color: var(--text-primary);
-}
-
-.commentStatus {
-  font-size: 13px;
-  color: var(--text-secondary);
-  text-align: center;
-  margin: 0;
-}
-
-/* ── Follow Buttons ── */
-.followBtn {
-  padding: 6px 14px;
-  border-radius: 20px;
-  border: 1.5px solid var(--accent);
-  background: var(--bg-card);
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.followBtn:hover {
-  background: var(--accent);
-  color: #fff;
-}
-
-.followingBtn {
-  padding: 6px 14px;
-  border-radius: 20px;
-  border: 1.5px solid var(--border);
-  background: var(--accent-light);
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-/* ── Add these to the bottom of your existing home.css ── */
-
-/* ─────────────────────────────────────────────
-   SHIMMER ANIMATION
-   The moving highlight that makes skeletons
-   look like they're loading
-───────────────────────────────────────────── */
+/* ── Loading placeholders ── */
 @keyframes shimmer {
   0%   { background-position: -400px 0; }
   100% { background-position:  400px 0; }
 }
 
 .shimmer {
-  background: linear-gradient(
-    90deg,
-    var(--bg-card)   25%,
-    var(--border)    50%,
-    var(--bg-card)   75%
-  );
+  background: linear-gradient(90deg, var(--accent-light) 25%, var(--border) 50%, var(--accent-light) 75%);
   background-size: 400px 100%;
-  animation: shimmer 1.4s infinite linear;
-}
-
-/* ─────────────────────────────────────────────
-   SKELETON CARD
-   Matches the shape of a real PostCard so
-   the layout doesn't jump when posts load
-───────────────────────────────────────────── */
-.skeleton-card {
-  background: var(--bg-card);
-  border-radius: 12px;
-  border: 1.5px solid var(--border);
-  padding: 1em;
-  margin-bottom: 0.8em;
+  animation: shimmer 2s infinite linear;
 }
 
 .skeleton-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .skeleton-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
   flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
 }
 
 .skeleton-lines {
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 6px;
 }
 
-.skeleton-line {
-  height: 12px;
-  border-radius: 6px;
-}
+.skeleton-line { height: 12px; border-radius: 6px; }
+.skeleton-media { width: 100%; aspect-ratio: 1 / 1.06; max-height: 60vh; margin-bottom: 16px; border-radius: var(--sweep) var(--radius) var(--radius) var(--radius); }
 
-.skeleton-media {
-  width: 100%;
-  height: 200px;
-  border-radius: 10px;
-  margin: 10px 0;
-}
-
-.skeleton-footer {
-  display: flex;
-  gap: 1rem;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--accent-light);
-}
-
-.skeleton-action {
-  width: 48px;
-  height: 20px;
-  border-radius: 6px;
-}
-
-/* ─────────────────────────────────────────────
-   DOT PULSE
-   Three bouncing dots shown when loading
-   more posts at the bottom of the feed.
-   Much less jarring than a full skeleton
-   since the feed is already visible.
-───────────────────────────────────────────── */
 @keyframes dotPulse {
-  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-  40%           { transform: scale(1);   opacity: 1;   }
+  0%, 80%, 100% { opacity: 0.25; }
+  40%           { opacity: 0.8; }
 }
 
 .dot-pulse {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  animation: dotPulse 1.2s infinite ease-in-out;
+  animation: dotPulse 1.4s infinite ease-in-out;
 }
 
+/* ── Phones and tablets ── */
+@media (max-width: 639px), (max-width: 1024px) and (orientation: portrait) {
+  .homeMain {
+    display: block;
+    max-width: 640px;
+    padding: 18px 16px calc(var(--tabbar-h) + 88px);
+  }
 
-/* ── Responsive ── */
-@media (max-width: 1024px) {
-  .homeMain { width: auto; }
-  .topAccSection, .trendingSection { display: none; }
-  .feedsSection { width: 100%; margin-left: 0; }
-  .fab-create { bottom: 100px; right: 10px; }
+  .homeHero {
+    align-items: flex-start;
+    height: 392px;
+    margin: 0;
+    border-radius: 0 0 0 96px;
+  }
+
+  .homeHeroWords { padding: 34px 24px 0; }
+  .homeHeroGreeting { font-size: clamp(38px, 12vw, 50px); }
+  .homeHeroLine { max-width: 230px; margin-top: 12px; font-size: 16px; }
+  .homeHeroButtons { position: absolute; top: 300px; left: 24px; margin: 0; white-space: nowrap; }
+
+  .shopRow {
+    display: flex;
+    gap: 12px;
+    margin: 0 -16px 28px;
+    padding: 6px 16px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .homeSide { display: none; }
+
+  .fab-create { right: 16px; bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom)); }
+
+  .bookmarksPage { max-width: 640px; padding: 20px 16px calc(var(--tabbar-h) + 32px); }
+
+  .pickStrip { margin: 0 -16px; padding: 0 16px; }
+
+  .userPostFeed, .feedCard, .skeleton-card { margin-bottom: 40px; }
+  .feedColumn .ImgOrVideo, .bookmarksPage .ImgOrVideo, .skeleton-card .skeleton-media { width: auto; margin: 0 -16px; }
+  .feedColumn .ImgOrVideo { border-radius: 150px 0 0 0; }
+  .feedColumn .userPostFeed:nth-of-type(even) .ImgOrVideo:not(.isVideo) { border-radius: 0 0 150px 0; }
+  .userPostFeed.isNote { margin-left: 0; }
+}
+
+.feedRetry {
+  margin-top: 10px;
+  padding: 9px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
 }

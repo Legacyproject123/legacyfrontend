@@ -4,18 +4,20 @@ import axios from "axios"
 import { useAuth } from "../Context/AuthContext"
 import { API_URL } from "../Authentication/Authentication"
 import UserAvatar from "../Common/UserAvatar"
-import EmojiEventsIcon from "@mui/icons-material/EmojiEvents"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
+import {
+  TrophyIcon as EmojiEventsIcon,
+  ArrowLeftIcon as ArrowBackIcon,
+} from "../Common/icons"
 import "./Leaderboard.css"
 
 // ── category display names ────────────────────────────────────────────────────
 const CATEGORY_LABELS = {
-  top_seller:    "🏪 Top Seller",
-  most_viewed:   "👁️ Most Viewed",
-  most_liked:    "❤️ Most Liked",
-  rising_star:   "⭐ Rising Star",
-  most_active:   "🔥 Most Active",
-  fan_favorite:  "👑 Fan Favorite",
+  top_seller:    "Top Seller",
+  most_viewed:   "Most Viewed",
+  most_liked:    "Most Liked",
+  rising_star:   "Rising Star",
+  most_active:   "Most Active",
+  fan_favorite:  "Fan Favorite",
 }
 
 // ── rank badge ────────────────────────────────────────────────────────────────
@@ -25,7 +27,7 @@ function RankBadge({ rank }) {
     2: { bg: "#C0C0C0", color: "#4a4a4a", label: "🥈" },
     3: { bg: "#CD7F32", color: "#5c3300", label: "🥉" },
   }
-  const style = colors[rank] || { bg: "#f5e6ff", color: "#61027b", label: `#${rank}` }
+  const style = colors[rank] || { bg: "#f5e6ff", color: "var(--accent)", label: `#${rank}` }
   return (
     <div style={{
       width: 32, height: 32, borderRadius: "50%",
@@ -98,7 +100,7 @@ export default function Leaderboard() {
           <p style={{ fontSize: 12, color: "var(--text-secondary)", margin: 0 }}>
             {formatDate(period.start_date)} — {formatDate(period.end_date)}
             {" · "}
-            <span style={{ color: daysLeft <= 3 ? "#e53935" : "var(--accent)", fontWeight: 600 }}>
+            <span style={{ color: daysLeft <= 3 ? "var(--danger)" : "var(--accent)", fontWeight: 600 }}>
               {daysLeft} days left
             </span>
           </p>
@@ -148,7 +150,7 @@ export default function Leaderboard() {
               onClick={() => navigate(`/profile/${entry.username}`)}
             >
               <RankBadge rank={entry.rank} />
-              <UserAvatar avatar_url={entry.avatar_url} size={entry.rank === 1 ? 64 : 52} />
+              <UserAvatar avatar_url={entry.avatar_url} name={entry.name || entry.username} size={entry.rank === 1 ? 64 : 52} />
               <p className="podiumName">@{entry.username}</p>
               <p className="podiumScore">
                 {entry.score?.toLocaleString()}
@@ -168,7 +170,7 @@ export default function Leaderboard() {
             onClick={() => navigate(`/profile/${entry.username}`)}
           >
             <RankBadge rank={entry.rank} />
-            <UserAvatar avatar_url={entry.avatar_url} size={40} />
+            <UserAvatar avatar_url={entry.avatar_url} name={entry.name || entry.username} size={40} />
             <div className="leaderboardItemInfo">
               <p className="leaderboardItemName">{entry.name}</p>
               <p className="leaderboardItemUsername">@{entry.username}</p>

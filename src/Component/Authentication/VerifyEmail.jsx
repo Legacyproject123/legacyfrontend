@@ -9,7 +9,8 @@ export default function VerifyEmail() {
   const { login }    = useAuth()
   const navigate     = useNavigate()
   const location     = useLocation()
-  const email        = location.state?.email || ""
+  const sentTo       = location.state?.email // missing if the page was opened directly
+  const [email, setEmail] = useState(sentTo || "")
 
   const [code,       setCode]       = useState("")
   const [loading,    setLoading]    = useState(false)
@@ -56,9 +57,19 @@ export default function VerifyEmail() {
         </div>
         <div className="auth-body">
           <p style={{ color: "var(--text-secondary)", fontSize: "14px", marginBottom: "1rem" }}>
-            We sent a 6-digit code to <strong>{email}</strong>. Enter it below to activate your account.
+            {sentTo
+              ? <>We sent a 6-digit code to <strong>{sentTo}</strong>. Enter it below to activate your account.</>
+              : "Enter your email and the 6-digit code we sent you."}
           </p>
           <form onSubmit={handleVerify}>
+            {!sentTo && (
+              <div className="field">
+                <label>Email</label>
+                <input type="email" value={email} required
+                  placeholder="Fn.surname@stu.unizik.edu.ng"
+                  onChange={(e) => setEmail(e.target.value.trim())} />
+              </div>
+            )}
             <div className="field">
               <label>Verification Code</label>
               <input
@@ -78,12 +89,12 @@ export default function VerifyEmail() {
             </div>
 
             {error && (
-              <p style={{ color: "#e53935", fontSize: "13px", margin: "-0.5rem 0 0.5rem" }}>
+              <p style={{ color: "var(--danger)", fontSize: "13px", margin: "-0.5rem 0 0.5rem" }}>
                 {error}
               </p>
             )}
             {resendMsg && (
-              <p style={{ color: "#17bf63", fontSize: "13px", margin: "-0.5rem 0 0.5rem" }}>
+              <p style={{ color: "var(--repost)", fontSize: "13px", margin: "-0.5rem 0 0.5rem" }}>
                 {resendMsg}
               </p>
             )}

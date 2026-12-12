@@ -2,21 +2,23 @@ import React, { useState, useEffect } from 'react'
 import axios from 'axios'
 import { API_URL } from '../Authentication/Authentication'
 import UserAvatar from '../Common/UserAvatar'
-import VerifiedIcon from '@mui/icons-material/Verified'
-import StarIcon from '@mui/icons-material/Star'
-import StarBorderIcon from '@mui/icons-material/StarBorder'
-import AccessTimeIcon from '@mui/icons-material/AccessTime'
-import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined'
-import ReplayIcon from '@mui/icons-material/Replay'
-import GppBadOutlinedIcon from '@mui/icons-material/GppBadOutlined'
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined'
+import {
+  BadgeCheckTintedIcon as VerifiedIcon,
+  StarSolidIcon as StarIcon,
+  StarIcon as StarBorderIcon,
+  ClockIcon as AccessTimeIcon,
+  TruckIcon as LocalShippingOutlinedIcon,
+  RotateCcwIcon as ReplayIcon,
+  ShieldXIcon as GppBadOutlinedIcon,
+  CircleCheckIcon as CheckCircleOutlineIcon,
+  CalendarIcon as CalendarTodayOutlinedIcon,
+} from "../Common/icons"
 
 const BADGE_CONFIG = {
-  'Top Seller': { color: '#f5a623', bg: '#fff8ed' },
-  'Trusted':    { color: '#17bf63', bg: '#edfff4' },
-  'Growing':    { color: '#61027b', bg: '#f5e6ff' },
-  'New':        { color: '#888',    bg: '#f5f5f5' },
+  'Top Seller': { color: 'var(--star)', bg: 'var(--tint-2)' },
+  'Trusted':    { color: 'var(--repost)', bg: 'var(--tint-1)' },
+  'Growing':    { color: 'var(--accent)', bg: 'var(--accent-light)' },
+  'New':        { color: 'var(--text-secondary)',    bg: 'var(--accent-light)' },
 }
 
 function StarRating({ rating }) {
@@ -24,8 +26,8 @@ function StarRating({ rating }) {
     <div style={{ display: 'flex', gap: '2px' }}>
       {[1, 2, 3, 4, 5].map((s) => (
         s <= Math.round(rating)
-          ? <StarIcon key={s} sx={{ fontSize: 16, color: '#f5a623' }} />
-          : <StarBorderIcon key={s} sx={{ fontSize: 16, color: '#f5a623' }} />
+          ? <StarIcon key={s} sx={{ fontSize: 16, color: 'var(--star)' }} />
+          : <StarBorderIcon key={s} sx={{ fontSize: 16, color: 'var(--star)' }} />
       ))}
     </div>
   )
@@ -35,7 +37,7 @@ function StatRow({ icon, label, value, color }) {
   return (
     <div className="trustStatRow">
       <div className="trustStatLeft">
-        <span style={{ color: color || '#61027b' }}>{icon}</span>
+        <span style={{ color: color || 'var(--accent)' }}>{icon}</span>
         <span className="trustStatLabel">{label}</span>
       </div>
       <span className="trustStatValue">{value}</span>
@@ -47,12 +49,12 @@ function ReviewCard({ review }) {
   return (
     <div className="trustReviewCard">
       <div className="trustReviewHeader">
-        <UserAvatar avatar_url={review.reviewer_avatar} size={32} />
+        <UserAvatar avatar_url={review.reviewer_avatar} name={review.reviewer_name} size={32} />
         <div>
           <p className="trustReviewerName">
             {review.reviewer_name}
             {review.reviewer_verified && (
-              <VerifiedIcon sx={{ fontSize: 14, color: '#61027b', ml: 0.5 }} />
+              <VerifiedIcon sx={{ fontSize: 14, color: 'var(--accent)', ml: 0.5 }} />
             )}
           </p>
           <p className="trustReviewerUsername">@{review.reviewer_username}</p>
@@ -91,7 +93,7 @@ export default function TrustCard({ vendorId }) {
 
   if (loading) return (
     <div className="trustCard">
-      <p style={{ textAlign: 'center', color: '#888', padding: '1rem' }}>
+      <p style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '1rem' }}>
         Loading trust info...
       </p>
     </div>
@@ -133,7 +135,7 @@ export default function TrustCard({ vendorId }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <h3 className="trustCardTitle">Trust & Reputation</h3>
           {stats.is_verified && (
-            <VerifiedIcon sx={{ fontSize: 20, color: '#61027b' }} />
+            <VerifiedIcon sx={{ fontSize: 20, color: 'var(--accent)' }} />
           )}
         </div>
         <span className="trustBadge" style={{
@@ -180,7 +182,7 @@ export default function TrustCard({ vendorId }) {
           icon={<GppBadOutlinedIcon sx={{ fontSize: 16 }} />}
           label="Dispute Rate"
           value={`${stats.dispute_rate}%`}
-          color={stats.dispute_rate > 10 ? '#e0245e' : '#17bf63'}
+          color={stats.dispute_rate > 10 ? 'var(--danger)' : 'var(--repost)'}
         />
         <StatRow
           icon={<AccessTimeIcon sx={{ fontSize: 16 }} />}
@@ -197,7 +199,7 @@ export default function TrustCard({ vendorId }) {
       {/* ── Verified Badge ── */}
       {stats.is_verified && (
         <div className="trustVerifiedBanner">
-          <VerifiedIcon sx={{ fontSize: 16, color: '#61027b' }} />
+          <VerifiedIcon sx={{ fontSize: 16, color: 'var(--accent)' }} />
           <span>
             Identity verified
             {stats.verified_type === 'purchased' ? ' · Blue Tick' : ' · Earned'}

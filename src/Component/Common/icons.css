@@ -1,0 +1,3 @@
+svg.softIcon { fill: none; }
+svg.softIcon.solid { fill: currentColor; }
+svg.softIcon.tinted { fill: color-mix(in srgb, currentColor 16%, transparent); }
