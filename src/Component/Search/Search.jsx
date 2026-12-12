@@ -230,11 +230,11 @@ function LuckyPick({ products, loading }) {
     <div className="luckyPickContainer">
       <h2 className="sectionTitle">Lucky Pick</h2>
       <div className="carouselWrapper">
-        <button className="carouselBtn" onClick={prev}>
+        <button className="carouselBtn" aria-label="Previous product" onClick={prev}>
           <ArrowBackIosIcon sx={{ fontSize: 16 }} />
         </button>
         <CartCard product={products[current]} />
-        <button className="carouselBtn" onClick={next}>
+        <button className="carouselBtn" aria-label="Next product" onClick={next}>
           <ArrowForwardIosIcon sx={{ fontSize: 16 }} />
         </button>
       </div>
@@ -716,6 +716,7 @@ function Search() {
             {query && (
               <button
                 className="clear-btn"
+                aria-label="Clear search"
                 onClick={() => {
                   setQuery("");
                   setShowDropdown(false);
@@ -727,6 +728,7 @@ function Search() {
             )}
             <button
               className="search-go"
+              aria-label="Search"
               onClick={() => handleSearch()}
               disabled={searching}
             >

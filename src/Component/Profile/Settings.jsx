@@ -90,7 +90,7 @@ export default function Settings() {
 
       {/* Header */}
       <div className="settingsHeader">
-        <button className="settingsBackBtn" onClick={() => navigate(-1)}>
+        <button className="settingsBackBtn" aria-label="Go back" onClick={() => navigate(-1)}>
           <ArrowBackIcon sx={{ fontSize: 20 }} />
         </button>
         <h2>Settings</h2>
@@ -208,7 +208,7 @@ export default function Settings() {
             </p>
           </div>
           <button
-            className={`themeToggleBtn ${theme === 'dark' ? 'dark' : ''}`}
+            className={`themeToggleBtn ${theme === 'dark' ? 'dark' : ''}`} aria-label="Dark mode" aria-pressed={theme === "dark"}
             onClick={toggleTheme}
           >
             <span className="themeToggleKnob" />
@@ -217,7 +217,7 @@ export default function Settings() {
       </div>
 
       <button className="settingsSaveBtn" onClick={() => navigate('/bookmarks')}>
-        My Bookmarks
+        Saved posts
       </button>
 
       {/* Logout */}

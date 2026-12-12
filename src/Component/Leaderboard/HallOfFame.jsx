@@ -48,7 +48,7 @@ export default function HallOfFame() {
 
       {/* ── Header ── */}
       <div className="leaderboardHeader">
-        <button className="backBtn" onClick={() => navigate("/leaderboard")}>
+        <button className="backBtn" aria-label="Go back" onClick={() => navigate("/leaderboard")}>
           <ArrowBackIcon sx={{ fontSize: 20 }} />
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

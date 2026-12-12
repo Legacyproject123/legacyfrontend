@@ -92,7 +92,7 @@ export default function Leaderboard() {
 
       {/* ── Header ── */}
       <div className="leaderboardHeader">
-        <button className="backBtn" onClick={() => navigate(-1)}>
+        <button className="backBtn" aria-label="Go back" onClick={() => navigate(-1)}>
           <ArrowBackIcon sx={{ fontSize: 20 }} />
         </button>
         <div>

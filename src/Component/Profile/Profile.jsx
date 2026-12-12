@@ -950,6 +950,11 @@ if (isBusinessView && vendorProfile) {
                 <FavoriteIcon sx={{ fontSize: 24 }} /><span>Liked</span>
               </button>
             )}
+            {isOwnProfile && (
+              <button className="profileTab" onClick={() => navigate("/bookmarks")}>
+                <span>Saved</span>
+              </button>
+            )}
             {isBusinessView && (
               <button onClick={() => setActiveTab("products")}
                 className={activeTab === "products" ? "profileTab active" : "profileTab"}>

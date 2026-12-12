@@ -81,7 +81,7 @@ const totalOut = transactions
 
       {/* ── Header ── */}
       <div className="walletPageHeader">
-        <button className="backBtn" onClick={() => navigate("/Cart")}>
+        <button className="backBtn" aria-label="Go back" onClick={() => navigate("/Cart")}>
           <ArrowBackIcon fontSize="small" />
         </button>
         <h2>Wallet</h2>

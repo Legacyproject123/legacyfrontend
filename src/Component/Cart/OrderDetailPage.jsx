@@ -375,7 +375,7 @@ export default function OrderDetailPage() {
 
       {/* Header */}
       <div className="orderDetailHeader">
-        <button className="backBtn" onClick={() => navigate(-1)}>
+        <button className="backBtn" aria-label="Go back" onClick={() => navigate(-1)}>
           <ArrowBackIcon sx={{ fontSize: 20 }} />
         </button>
         <h2>Order Details</h2>

@@ -357,7 +357,7 @@ const handleShopSave = async (updatedData) => {
           : <div className="shopBannerPlaceholder" />
         }
         {!embedded && (
-  <button className="shopBackBtn" onClick={() => navigate(-1)}>
+  <button className="shopBackBtn" aria-label="Go back" onClick={() => navigate(-1)}>
     <ArrowBackIcon sx={{ fontSize: 20 }} />
   </button>
 )}
@@ -410,6 +410,8 @@ const handleShopSave = async (updatedData) => {
   </h2>
   {embedded && user?.id === shop.user_id && (
     <button
+      aria-label="Edit shop details"
+      title="Edit shop details"
       onClick={() => setShowEditModal(true)}
       style={{
         background: "none", border: "none", cursor: "pointer",
