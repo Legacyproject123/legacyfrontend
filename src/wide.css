@@ -1,0 +1,334 @@
+/* ─────────────────────────────────────────────
+   PC AND LANDSCAPE LAYOUTS
+   Every page fills the width of the window: a sidebar on the left, then the
+   page's main content, then its details or actions in a column of their own.
+   Phones and upright tablets use the layouts in each page's own stylesheet.
+
+   Loaded last, so it can rearrange any page. Layout only: colours, type and
+   shapes belong with the component.
+───────────────────────────────────────────── */
+@media (min-width: 1025px), (min-width: 640px) and (orientation: landscape) {
+  :root {
+    --nav-h: 0px;      /* no top bar here */
+    --side-w: 232px;
+    --edge: 32px;      /* space between content and the window */
+  }
+
+  body:has(.sideBar) #root { padding-left: var(--side-w); }
+
+  .topBar, .tabBar { display: none; }
+
+  /* ── Sidebar ── */
+  .sideBar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    width: var(--side-w);
+    padding: 26px 14px 18px;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    scrollbar-width: none;
+  }
+
+  .sideBar .wordmark { padding: 0 12px 30px; }
+  .sideBar .wordmark .logoC { width: 44px; }
+  .sideBar .wordmark .display { margin: 0 0 5px -4px; font-size: 30px; }
+
+  .sideBarPages,
+  .sideBarFoot {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sideBarFoot { margin-top: auto; padding-top: 20px; }
+
+  .sideBar .navItem {
+    gap: 14px;
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: 17px;
+  }
+
+  .sideBar .navIcon { width: 26px; justify-content: center; }
+
+  /* ── Home: posts in columns, everything else on the right ── */
+  .homeHero {
+    max-width: none;
+    height: min(360px, 82vh);
+    margin: 0;
+    border-radius: 0 0 0 130px;
+  }
+
+  .homeMain {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 40px;
+    max-width: none;
+    padding: 36px var(--edge) 64px;
+  }
+
+  .homeSide {
+    top: 28px;
+    max-height: calc(100vh - 28px);
+    gap: 36px;
+  }
+
+  .feedColumns {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+    gap: 28px;
+    align-items: start;
+  }
+
+  .feedColumns, .bookmarksPage { --sweep: 130px; }
+  .userPostFeed, .skeleton-card { margin-bottom: 40px; }
+  .feedColumns .userPostFeed.isNote { margin-left: 0; }
+
+  .bookmarksPage {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 0 28px;
+    align-items: start;
+    max-width: none;
+    padding: 32px var(--edge) 64px;
+  }
+  .bookmarksPage h1, .bookmarksPage .feedNote { grid-column: 1 / -1; }
+  .bookmarksPage .userPostFeed.isNote { margin-left: 0; }
+
+  /* ── One post: the photo beside the words ── */
+  .postPage { max-width: none; padding: 28px var(--edge) 64px; }
+  .postPage .userPostFeed:not(.isNote) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 44px;
+  }
+  .postPage .ImgOrVideo { grid-row: 1 / -1; }
+  .postPage .ImgOrVideo :is(img, video) { max-height: calc(100vh - 130px); aspect-ratio: auto; min-height: 50vh; }
+  .postPage .userPostFeed:not(.isNote) > :not(.ImgOrVideo):not(.comment-backdrop) { grid-column: 2; align-self: start; }
+  .postPage .postText { font-size: 20px; }
+  .postPage .isNote { max-width: 760px; margin-left: 0; }
+
+  /* ── Search: picks, videos and trending side by side; results in two parts ── */
+  .searchGridContainer {
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 1.6fr) minmax(250px, 1.1fr);
+    max-width: none;
+    padding: 28px var(--edge) 64px;
+  }
+  .videosGrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .searchResults {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+    max-width: none;
+  }
+  .searchResults > :only-child { grid-column: 1 / -1; }
+  .resultSection { --sweep: 120px; }
+  .resultSection:has(.userPostFeed) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 0 28px;
+    align-items: start;
+  }
+  .resultSection .resultHeading { grid-column: 1 / -1; }
+  .resultSection .userPostFeed.isNote { margin-left: 0; }
+
+  /* ── Market: goods on the left, wallet on the right ── */
+  .cartMain {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-auto-rows: max-content;
+    gap: 0 36px;
+    max-width: none;
+    padding: 28px var(--edge) 64px;
+  }
+  .cartMain > * { grid-column: 1; margin-bottom: 24px; }
+  .cartMain > .walletBanner {
+    grid-column: 2;
+    grid-row: 1 / span 40;
+    position: sticky;
+    top: 28px;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: start;
+    gap: 26px;
+    margin: 0;
+    padding: 34px 22px 22px;
+  }
+  .cartMain .walletLeft { padding-left: 46px; }
+  .cartMain .walletRight { display: grid; grid-template-columns: 1fr 1fr; }
+  .cartMain .topUpBtn { grid-column: 1 / -1; }
+  .cartMain .historyBtn { grid-column: 1 / -1; }
+  .cartMain .historyBtn::after { content: "History"; }
+  .cartMain > .fab-create, .cartMain > .modalOverlay { margin: 0; }
+
+  .shoppingRoll {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 30px 20px;
+    overflow: visible;
+  }
+
+  /* ── Product: the photo takes the height of the window ── */
+  .productDetailPage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 48px;
+    max-width: none;
+    padding: 18px var(--edge) 48px;
+  }
+  .productDetailHeader { position: static; grid-column: 1 / -1; padding: 0 0 14px; background: none; }
+  .productDetailImage { align-self: start; border-radius: 200px var(--radius) var(--radius) var(--radius); }
+  .productDetailImage img, .noImage { aspect-ratio: auto; height: calc(100vh - 130px); min-height: 300px; max-height: none; }
+  .productDetailBody { padding: 8px 0 0; }
+  .productDetailName { font-size: 52px; }
+  .buyNowBtn { position: static; box-shadow: none; }
+
+  /* ── Profile: who they are on the left, their posts across the rest ── */
+  .profileMain {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 44px;
+    max-width: none;
+    padding: 28px var(--edge) 64px;
+  }
+  .userProfileInfo { position: sticky; top: 28px; width: 320px; padding: 0 0 24px; }
+  .postORcart { flex: 1; padding: 0; }
+  .postContainer, .cartContainer { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+
+  /* ── Shop: banner across, details on the left, goods on the right ── */
+  .shopPage {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 44px;
+    max-width: none;
+    padding: 0 var(--edge) 64px;
+  }
+  .shopBanner { grid-column: 1 / -1; height: min(260px, 50vh); margin: 0 calc(var(--edge) * -1); border-radius: 0 0 0 130px; }
+  .shopIdentity { grid-row: 2 / span 2; align-self: start; padding-left: 12px; }
+  .shopTabs { padding-top: 28px; }
+  .shopProductsGrid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); align-content: start; }
+  .shopPage > .modalOverlay { grid-column: 1 / -1; }
+
+  /* ── Settings: sections side by side ── */
+  .settingsPage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 36px 56px;
+    align-items: start;
+    align-content: start;
+    max-width: 1280px;
+    margin: 0;
+    padding: 32px var(--edge) 64px;
+  }
+  .settingsHeader { grid-column: 1 / -1; }
+  .settingsHeader + .settingsSection { grid-row: 2 / span 3; }
+  .settingsPage > :not(.settingsHeader):not(.settingsHeader + .settingsSection) { grid-column: 2; }
+
+  /* ── Notifications: fill the width in columns ── */
+  .notificationsPage { display: block; padding: 32px var(--edge) 64px; }
+  .notificationsContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 10px 20px;
+    max-width: none;
+  }
+  .notificationsHeader, .notifStatus { grid-column: 1 / -1; }
+  .notifItem, .notifItem + .notifItem { margin: 0; }
+
+  /* ── Wallet history: balance on the left, movements on the right ── */
+  .walletPage {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 22px 48px;
+    max-width: none;
+    padding: 28px var(--edge) 64px;
+  }
+  .walletPageHeader { position: static; grid-column: 1 / -1; background: none; }
+  .walletBalanceCard { grid-row: 2 / span 2; align-self: start; position: sticky; top: 28px; }
+  .txFilterTabs { padding: 0; margin: 0; flex-wrap: wrap; }
+
+  /* ── Order: what was bought on the left, who and when on the right ── */
+  .orderDetailPage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 22px 28px;
+    align-items: start;
+    align-content: start;
+    max-width: none;
+    padding: 28px var(--edge) 64px;
+  }
+  .orderDetailPage > :is(.orderDetailHeader, .orderTimeline, p) { grid-column: 1 / -1; }
+  .orderTimeline { max-width: 760px; width: 100%; }
+
+  /* ── Rankings: the top three on the left, the rest on the right ── */
+  .leaderboardPage {
+    display: grid;
+    grid-template-columns: minmax(330px, 1fr) minmax(0, 1.5fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 0 48px;
+    max-width: none;
+    padding: 28px var(--edge) 64px;
+  }
+  .leaderboardHeader, .leaderboardTabs { grid-column: 1 / -1; }
+  .leaderboardHeader { flex-wrap: nowrap; }
+  .leaderboardTabs { margin: 0 0 24px; padding: 0; }
+  .leaderboardPodium { align-self: start; }
+  .leaderboardPodium:only-of-type + .leaderboardList { grid-column: 2; }
+  .leaderboardPage:has(.hofPeriod) { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
+
+  /* ── Messages ── */
+  .igLeft { width: 340px; min-width: 300px; }
+}
+
+/* Laptops, and phones on their side: the sidebar shrinks to icons */
+@media (min-width: 1025px) and (max-width: 1240px),
+       (min-width: 640px) and (max-width: 1240px) and (orientation: landscape),
+       (min-width: 640px) and (max-height: 560px) and (orientation: landscape) {
+  :root { --side-w: 76px; --edge: 24px; }
+
+  .sideBar { align-items: center; padding: 18px 8px 12px; }
+  .sideBar .wordmark { padding: 0 0 18px; }
+  .sideBar .wordmark .logoC { width: 34px; }
+  .sideBar .wordmark .display, .sideBar .navLabel { display: none; }
+  .sideBar .navItem { justify-content: center; width: 48px; padding: 0; }
+
+  .homeMain { grid-template-columns: minmax(0, 1fr) 280px; gap: 30px; }
+  .cartMain { grid-template-columns: minmax(0, 1fr) 270px; gap: 0 28px; }
+  .userProfileInfo { width: 270px; }
+  .profileMain, .shopPage, .walletPage, .productDetailPage, .leaderboardPage { column-gap: 30px; }
+  .shopPage { grid-template-columns: 230px minmax(0, 1fr); }
+  .walletPage { grid-template-columns: 300px minmax(0, 1fr); }
+  .igLeft { width: 290px; min-width: 260px; }
+}
+
+/* Phones on their side: very little height, so headers give way to content */
+@media (min-width: 640px) and (max-height: 560px) and (orientation: landscape) {
+  .sideBar { padding: 10px 8px; }
+  .sideBar .wordmark { padding-bottom: 8px; }
+  .sideBar .navItem { min-height: 42px; }
+  .sideBarFoot { padding-top: 4px; }
+
+  .homeHero { height: 250px; border-radius: 0 0 0 90px; }
+  .homeHeroGreeting { font-size: 44px; }
+  .homeHeroWords { padding-left: 44px; }
+  .homeHeroButtons { margin-top: 16px; }
+
+  .homeMain { grid-template-columns: minmax(0, 1fr) 230px; }
+  .searchGridContainer { grid-template-columns: 1fr 1.2fr 1.1fr; gap: 22px; }
+  .cartMain { grid-template-columns: minmax(0, 1fr) 240px; }
+  .homeSide, .cartMain > .walletBanner, .userProfileInfo, .walletBalanceCard { position: static; max-height: none; }
+  .cartMain .walletBalance { font-size: 32px; }
+  .shoppingRoll, .shopProductsGrid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 14px; }
+  .postContainer, .cartContainer { grid-template-columns: repeat(3, 1fr); }
+  .productDetailName { font-size: 36px; }
+  .productDetailPage { grid-template-columns: 1fr 1fr; }
+  .leaderboardPage { grid-template-columns: 1fr 1fr; }
+}

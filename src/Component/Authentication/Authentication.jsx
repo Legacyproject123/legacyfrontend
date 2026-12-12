@@ -2,10 +2,12 @@ import React, { useState, useRef } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./Auth.css";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
+import {
+  EyeIcon as Visibility,
+  EyeOffIcon as VisibilityOff,
+  CircleCheckIcon as CheckCircleOutlineIcon,
+  CircleXIcon as CancelOutlinedIcon,
+} from "../Common/icons";
 import { useAuth } from "../Context/AuthContext";
 
 export const API_URL = import.meta.env.PROD
@@ -22,7 +24,7 @@ function Auth() {
   const [submitting,          setSubmitting]          = useState(false) // ← NEW
   const [form, setForm] = useState({
     name: "", username: "", email: "", phone: "",
-    password: "", confirmPassword: "", level: "", role: "user",
+    password: "", confirmPassword: "", level: "",
   });
 
   const [usernameStatus,  setUsernameStatus]  = useState(null)
@@ -41,7 +43,7 @@ function Auth() {
       clearTimeout(usernameDebounce.current)
       usernameDebounce.current = setTimeout(async () => {
         try {
-          const res = await axios.get(`${API_URL}/auth/check-username?username=${val}`)
+          const res = await axios.get(`${API_URL}/auth/check-username?username=${encodeURIComponent(val)}`)
           setUsernameStatus(res.data.available ? "available" : "taken")
         } catch {
           setUsernameStatus(null)
@@ -55,6 +57,9 @@ function Auth() {
 
     if (!isLogin && form.password !== form.confirmPassword) {
       alert("Passwords do not match"); return
+    }
+    if (!isLogin && form.password.trim().length < 8) {
+      alert("Password must be at least 8 characters"); return
     }
     if (!isLogin && usernameStatus === "taken") {
       alert("Username is already taken"); return
@@ -79,12 +84,19 @@ function Auth() {
           password:        form.password?.trim(),
           confirmPassword: form.confirmPassword?.trim(),
           level:           form.level?.trim(),
-          role:            "user",
         })
+        if (response.data.needsVerification) {
+          navigate("/verify-email", { state: { email: response.data.email } })
+          return
+        }
         login(response.data.user)
         navigate("/")
       }
     } catch (error) {
+      if (error.response?.data?.needsVerification) {
+        navigate("/verify-email", { state: { email: error.response.data.email } })
+        return
+      }
       console.error(error)
       alert(error.response?.data?.error || "Something went wrong")
       setSubmitting(false) // ← re-enable only on error, not on success
@@ -153,30 +165,30 @@ function Auth() {
                         type="text" name="username" placeholder="james_123"
                         onChange={handleChange} required
                         style={{
-                          borderColor: usernameStatus === "available" ? "#17bf63"
-                            : usernameStatus === "taken" ? "#e53935"
+                          borderColor: usernameStatus === "available" ? "var(--repost)"
+                            : usernameStatus === "taken" ? "var(--danger)"
                             : undefined
                         }}
                       />
                       {usernameStatus === "checking" && (
-                        <span className="eye-icon" style={{ color: "#888", fontSize: 12 }}>...</span>
+                        <span className="eye-icon" style={{ color: "var(--text-secondary)", fontSize: 12 }}>...</span>
                       )}
                       {usernameStatus === "available" && (
                         <span className="eye-icon">
-                          <CheckCircleOutlineIcon sx={{ fontSize: 18, color: "#17bf63" }} />
+                          <CheckCircleOutlineIcon sx={{ fontSize: 18, color: "var(--repost)" }} />
                         </span>
                       )}
                       {usernameStatus === "taken" && (
                         <span className="eye-icon">
-                          <CancelOutlinedIcon sx={{ fontSize: 18, color: "#e53935" }} />
+                          <CancelOutlinedIcon sx={{ fontSize: 18, color: "var(--danger)" }} />
                         </span>
                       )}
                     </div>
                     {usernameStatus === "available" && (
-                      <p style={{ fontSize: "11px", color: "#17bf63", margin: "3px 0 0" }}>✓ Username available</p>
+                      <p style={{ fontSize: "11px", color: "var(--repost)", margin: "3px 0 0" }}>✓ Username available</p>
                     )}
                     {usernameStatus === "taken" && (
-                      <p style={{ fontSize: "11px", color: "#e53935", margin: "3px 0 0" }}>✕ Username already taken</p>
+                      <p style={{ fontSize: "11px", color: "var(--danger)", margin: "3px 0 0" }}>✕ Username already taken</p>
                     )}
                   </div>
                 </div>
@@ -218,7 +230,7 @@ function Auth() {
                         onChange={handleChange} required
                         style={{
                           borderColor: form.confirmPassword.length > 0
-                            ? passwordsMatch ? "#17bf63" : "#e53935"
+                            ? passwordsMatch ? "var(--repost)" : "var(--danger)"
                             : undefined
                         }}
                       />
@@ -227,7 +239,7 @@ function Auth() {
                       </span>
                     </div>
                     {form.confirmPassword.length > 0 && (
-                      <p style={{ fontSize: "11px", margin: "3px 0 0", color: passwordsMatch ? "#17bf63" : "#e53935" }}>
+                      <p style={{ fontSize: "11px", margin: "3px 0 0", color: passwordsMatch ? "var(--repost)" : "var(--danger)" }}>
                         {passwordsMatch ? "✓ Passwords match" : "✕ Passwords do not match"}
                       </p>
                     )}

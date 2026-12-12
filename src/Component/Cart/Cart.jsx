@@ -1,12 +1,14 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import "./Cart.css";
 import axios from "axios";
-import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
-import AddIcon from "@mui/icons-material/Add";
-import HistoryIcon from "@mui/icons-material/History";
-import CloseIcon from "@mui/icons-material/Close";
-import StarIcon from "@mui/icons-material/Star";
-import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
+import {
+  WalletIcon as AccountBalanceWalletOutlinedIcon,
+  PlusIcon as AddIcon,
+  HistoryIcon,
+  XIcon as CloseIcon,
+  StarSolidIcon as StarIcon,
+  CameraIcon as AddAPhotoIcon,
+} from "../Common/icons";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../Context/AuthContext";
 import { useMode } from "../Context/modeContext";
@@ -242,7 +244,7 @@ function TopUpModal({ onClose, onSuccess, userEmail }) {
             </button>
           ))}
         </div>
-        {error && <p style={{ color: "red", fontSize: "13px" }}>{error}</p>}
+        {error && <p style={{ color: "var(--danger)", fontSize: "13px" }}>{error}</p>}
         <div className="modalBtns">
           <button className="cancelBtn" onClick={onClose}>
             Cancel
@@ -350,7 +352,7 @@ function WithdrawModal({ onClose, balance, onSuccess }) {
         </div>
         {success ? (
           <div style={{ textAlign: "center", padding: "1rem" }}>
-            <p style={{ color: "#17bf63", fontWeight: 600 }}>{success}</p>
+            <p style={{ color: "var(--repost)", fontWeight: 600 }}>{success}</p>
             <button
               className="submitBtn"
               style={{ marginTop: "1rem" }}
@@ -371,7 +373,7 @@ function WithdrawModal({ onClose, balance, onSuccess }) {
                 onChange={handleChange}
                 min="100"
               />
-              <p style={{ fontSize: "11px", color: "#888", marginTop: "4px" }}>
+              <p style={{ fontSize: "11px", color: "var(--text-secondary)", marginTop: "4px" }}>
                 Available: ₦{Number(balance).toLocaleString()}
               </p>
             </div>
@@ -411,7 +413,7 @@ function WithdrawModal({ onClose, balance, onSuccess }) {
                 onChange={handleChange}
               />
             </div>
-            {error && <p style={{ color: "red", fontSize: "13px" }}>{error}</p>}
+            {error && <p style={{ color: "var(--danger)", fontSize: "13px" }}>{error}</p>}
             <div className="modalBtns">
               <button className="cancelBtn" onClick={onClose}>
                 Cancel
@@ -499,7 +501,7 @@ function TransferModal({ onClose, balance, onSuccess }) {
             <p style={{ fontSize: "2rem" }}>✅</p>
             <p
               style={{
-                color: "#17bf63",
+                color: "var(--repost)",
                 fontWeight: 600,
                 marginBottom: "1rem",
               }}
@@ -531,7 +533,7 @@ function TransferModal({ onClose, balance, onSuccess }) {
                 placeholder="Enter amount e.g. 500"
                 min="50"
               />
-              <p style={{ fontSize: "11px", color: "#888", marginTop: "4px" }}>
+              <p style={{ fontSize: "11px", color: "var(--text-secondary)", marginTop: "4px" }}>
                 Available: ₦{Number(balance).toLocaleString()}
               </p>
             </div>
@@ -557,7 +559,7 @@ function TransferModal({ onClose, balance, onSuccess }) {
                 placeholder="e.g. Miscellaneous"
               />
             </div>
-            {error && <p style={{ color: "red", fontSize: "13px" }}>{error}</p>}
+            {error && <p style={{ color: "var(--danger)", fontSize: "13px" }}>{error}</p>}
             <div className="modalBtns">
               <button className="cancelBtn" onClick={onClose}>
                 Cancel
@@ -578,7 +580,7 @@ function TransferModal({ onClose, balance, onSuccess }) {
 }
 
 // ── Product Card ──────────────────────────────────────────────────────────────
-function ProductCard({ product, onDeleted }) {
+function ProductCard({ product, onChanged, onEdit }) {
   const navigate = useNavigate();
   const { user} = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -603,12 +605,24 @@ function ProductCard({ product, onDeleted }) {
     setDeleting(true);
     try {
       await axios.delete(`${API_URL}/products/${product.id}`);
-      onDeleted(product);
       setMenuOpen(false);
+      onChanged();
     } catch (err) {
       alert(err.response?.data?.error || "Failed to delete");
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const isHidden = product.is_available === false;
+
+  const handleToggleVisibility = async () => {
+    setMenuOpen(false);
+    try {
+      await axios.put(`${API_URL}/products/${product.id}`, { is_available: isHidden });
+      onChanged();
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed to update");
     }
   };
 
@@ -632,11 +646,11 @@ function ProductCard({ product, onDeleted }) {
             flex: 1,
           }}
         >
-          <UserAvatar avatar_url={product.display_avatar_url} size={40} variant="vendor" />
+          <UserAvatar avatar_url={product.display_avatar_url} name={product.business_name} size={24} />
           <div className="UserandRatings">
           <p>{product.business_name}</p>
             <p className="productRating">
-              <StarIcon sx={{ fontSize: 14, color: "#f5a623" }} />
+              <StarIcon sx={{ fontSize: 14, color: "var(--star)" }} />
               {product.avg_rating
                 ? Number(product.avg_rating).toFixed(1)
                 : "New"}
@@ -692,7 +706,7 @@ function ProductCard({ product, onDeleted }) {
                     background: "none",
                     border: "none",
                     cursor: "pointer",
-                    color: "#e53935",
+                    color: "var(--danger)",
                     fontSize: 14,
                     display: "flex",
                     alignItems: "center",
@@ -702,6 +716,7 @@ function ProductCard({ product, onDeleted }) {
                   🗑️ {deleting ? "Deleting..." : "Delete product"}
                 </button>
                 <button
+                  onClick={() => { setMenuOpen(false); onEdit(product); }}
                   style={{
                     width: "100%",
                     padding: "10px 16px",
@@ -719,6 +734,7 @@ function ProductCard({ product, onDeleted }) {
                   ✏️ Edit product
                 </button>
                 <button
+                  onClick={handleToggleVisibility}
                   style={{
                     width: "100%",
                     padding: "10px 16px",
@@ -733,7 +749,7 @@ function ProductCard({ product, onDeleted }) {
                     gap: 8,
                   }}
                 >
-                  👁️ Toggle visibility
+                  👁️ {isHidden ? "Show product" : "Hide product"}
                 </button>
               </div>
             )}
@@ -763,20 +779,22 @@ function ProductCard({ product, onDeleted }) {
             ₦{Number(product.fake_price).toLocaleString()}
           </p>
         )}
-        <p className="UnitLeft">{product.units_left} units left</p>
+        <p className="UnitLeft">
+          {isHidden ? "🙈 Hidden from buyers" : `${product.units_left} units left`}
+        </p>
       </div>
     </div>
   );
 }
 
-function CategoryRow({ category, products, onDeleted }) {
+function CategoryRow({ category, products, onChanged, onEdit }) {
   if (!products || products.length === 0) return null;
   return (
     <div className="categorySection">
       <h2 className="categoryTitle">{category}</h2>
       <div className="shoppingRoll">
         {products.map((p) => (
-          <ProductCard key={p.id} product={p} onDeleted={onDeleted} />
+          <ProductCard key={p.id} product={p} onChanged={onChanged} onEdit={onEdit} />
         ))}
       </div>
     </div>
@@ -797,14 +815,16 @@ const PRODUCT_CATEGORIES = [
   "Other",
 ];
 
-function UploadProductModal({ onClose, onUploaded }) {
+// Uploads a new product, or edits the one passed in. The server does not support
+// changing the photo or category of an existing product.
+function ProductModal({ product, onClose, onSaved }) {
   const [form, setForm] = useState({
-    name: "",
-    description: "",
-    price: "",
-    fake_price: "",
-    category: "",
-    units_left: "",
+    name: product?.name ?? "",
+    description: product?.description ?? "",
+    price: product?.price ?? "",
+    fake_price: product?.fake_price ?? "",
+    category: product?.category ?? "",
+    units_left: product?.units_left ?? "",
   });
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -842,20 +862,32 @@ function UploadProductModal({ onClose, onUploaded }) {
     setLoading(true);
     setError("");
     try {
+      if (product) {
+        await axios.put(`${API_URL}/products/${product.id}`, {
+          name: form.name,
+          description: form.description,
+          price: form.price,
+          fake_price: form.fake_price,
+          units_left: form.units_left === "" ? 0 : form.units_left,
+        });
+        onSaved();
+        onClose();
+        return;
+      }
       const formData = new FormData();
       Object.entries(form).forEach(([key, val]) => {
         if (val) formData.append(key, val);
       });
       if (image) formData.append("image", image);
-      const res = await axios.post(`${API_URL}/products/create`, formData, {
+      await axios.post(`${API_URL}/products/create`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
       });
-      onUploaded(res.data.product);
+      onSaved();
       onClose();
     } catch (err) {
-      setError(err.response?.data?.error || "Upload failed");
+      setError(err.response?.data?.error || "Could not save the product");
     } finally {
       setLoading(false);
     }
@@ -871,11 +903,12 @@ function UploadProductModal({ onClose, onUploaded }) {
         style={{ maxHeight: "90vh", overflowY: "auto" }}
       >
         <div className="modalTopRow">
-          <h2>Upload Product</h2>
+          <h2>{product ? "Edit Product" : "Upload Product"}</h2>
           <button className="modalCloseBtn" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </button>
         </div>
+        {!product && (
         <div className="field">
           <label>Product Image</label>
           <div
@@ -883,14 +916,14 @@ function UploadProductModal({ onClose, onUploaded }) {
             style={{
               width: "100%",
               height: "160px",
-              border: "2px dashed #e2a9f1",
+              border: "2px dashed var(--accent-mid)",
               borderRadius: "12px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
               overflow: "hidden",
-              background: "#f5e6ff",
+              background: "var(--accent-light)",
             }}
           >
             {preview ? (
@@ -900,7 +933,7 @@ function UploadProductModal({ onClose, onUploaded }) {
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
             ) : (
-              <div style={{ textAlign: "center", color: "#61027b" }}>
+              <div style={{ textAlign: "center", color: "var(--accent)" }}>
                 <AddAPhotoIcon sx={{ fontSize: 32 }} />
                 <p style={{ fontSize: "13px", margin: "4px 0 0" }}>
                   Tap to add photo
@@ -916,6 +949,7 @@ function UploadProductModal({ onClose, onUploaded }) {
             onChange={handleImage}
           />
         </div>
+        )}
         <div className="field">
           <label>Product Name</label>
           <input
@@ -937,7 +971,7 @@ function UploadProductModal({ onClose, onUploaded }) {
             rows={3}
             style={{
   padding: "0.7rem 0.9rem",
-  border: "1.5px solid #e2a9f1",
+  border: "1.5px solid var(--accent-mid)",
   borderRadius: "8px",
   fontSize: "0.95rem",
   color: "var(--text-primary)",
@@ -991,6 +1025,7 @@ function UploadProductModal({ onClose, onUploaded }) {
               name="category"
               value={form.category}
               onChange={handleChange}
+              disabled={!!product}
             >
               <option value="">Select category</option>
               {PRODUCT_CATEGORIES.map((c) => (
@@ -1012,7 +1047,7 @@ function UploadProductModal({ onClose, onUploaded }) {
             />
           </div>
         </div>
-        {error && <p style={{ color: "red", fontSize: "13px" }}>{error}</p>}
+        {error && <p style={{ color: "var(--danger)", fontSize: "13px" }}>{error}</p>}
         <div className="modalBtns">
           <button className="cancelBtn" onClick={onClose}>
             Cancel
@@ -1022,7 +1057,7 @@ function UploadProductModal({ onClose, onUploaded }) {
             onClick={handleSubmit}
             disabled={loading}
           >
-            {loading ? "Uploading..." : "Upload Product"}
+            {loading ? "Saving..." : product ? "Save Changes" : "Upload Product"}
           </button>
         </div>
       </div>
@@ -1042,6 +1077,7 @@ const Cart = () => {
   const [showWithdraw, setShowWithdraw] = useState(false);
   const [showTransfer, setShowTransfer] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
+  const [editing, setEditing] = useState(null); // the product being edited
   const [products, setProducts] = useState({});
   const [productsLoading, setProductsLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
@@ -1052,67 +1088,58 @@ const Cart = () => {
   const searchDebounce = useRef(null);
 
   // fetch wallet balance — cached, no skeleton flash on revisit
-  useEffect(() => {
-    const fetchBalance = async () => {
-      if (balanceCache.value !== null) {
-        setBalance(balanceCache.value)
-        setBalanceLoading(false)
-      }
-      try {
-        const res = await axios.get(`${API_URL}/wallet/balance`, )
-        setBalance(res.data.balance)
-        balanceCache.value = res.data.balance
-      } catch (err) {
-        console.error(err)
-      } finally {
-        setBalanceLoading(false)
-      }
+  const fetchBalance = useCallback(async () => {
+    try {
+      const res = await axios.get(`${API_URL}/wallet/balance`);
+      const fresh = Number(res.data.balance); // arrives as text
+      setBalance(fresh);
+      balanceCache.value = fresh;
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setBalanceLoading(false);
     }
-    fetchBalance()
-  }, [])
-  // fetch products grouped by category
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const cached = sessionStorage.getItem("products_cache");
-        if (cached) {
-          setProducts(JSON.parse(cached));
-          setProductsLoading(false);
-          return;
-        }
-        const res = await axios.get(`${API_URL}/products`);
-        setProducts(res.data.products);
-        sessionStorage.setItem(
-          "products_cache",
-          JSON.stringify(res.data.products),
-        );
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setProductsLoading(false);
-      }
-    };
-    fetchProducts();
   }, []);
 
-  // check if returning from Paystack
- useEffect(() => {
-  const params = new URLSearchParams(window.location.search);
-  const reference = params.get("reference");
-  if (reference) {
-    axios
-      .get(`${API_URL}/wallet/topup/verify?reference=${reference}`,)
-      .then((res) => {
-        setBalance((prev) => {
-          const updated = prev + res.data.amount
-          balanceCache.value = updated
-          return updated
-        })
+  // fetch products grouped by category
+  const fetchProducts = useCallback(async () => {
+    try {
+      const res = await axios.get(`${API_URL}/products`);
+      setProducts(res.data.products);
+      sessionStorage.setItem("products_cache", JSON.stringify(res.data.products));
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setProductsLoading(false);
+    }
+  }, []);
+
+  // show the saved list at once, then replace it so prices and stock are current
+  useEffect(() => {
+    const cached = sessionStorage.getItem("products_cache");
+    if (cached) {
+      setProducts(JSON.parse(cached));
+      setProductsLoading(false);
+    }
+    fetchProducts();
+  }, [fetchProducts]);
+
+  // load the balance, first confirming the payment if returning from Paystack
+  useEffect(() => {
+    const load = async () => {
+      const reference = new URLSearchParams(window.location.search).get("reference");
+      if (reference) {
         window.history.replaceState({}, "", window.location.pathname);
-      })
-      .catch(console.error);
-  }
-}, []);
+        try {
+          await axios.get(`${API_URL}/wallet/topup/verify?reference=${encodeURIComponent(reference)}`);
+        } catch (err) {
+          alert(err.response?.data?.error || "We could not confirm your payment yet. Check your wallet history in a few minutes.");
+        }
+      }
+      fetchBalance();
+    };
+    load();
+  }, [fetchBalance]);
 
   // product search
   useEffect(() => {
@@ -1125,7 +1152,7 @@ const Cart = () => {
       setSearching(true);
       try {
         const res = await axios.get(
-          `${API_URL}/products/search?q=${searchQuery}`,
+          `${API_URL}/products/search?q=${encodeURIComponent(searchQuery)}`,
          
         );
         setSearchResults(res.data);
@@ -1136,17 +1163,6 @@ const Cart = () => {
       }
     }, 400);
   }, [searchQuery]);
-
-  const handleProductDeleted = (deleted) => {
-    setProducts((prev) => {
-      const updated = { ...prev };
-      updated[deleted.category] = updated[deleted.category].filter(
-        (p) => p.id !== deleted.id,
-      );
-      sessionStorage.setItem("products_cache", JSON.stringify(updated));
-      return updated;
-    });
-  };
 
   const filteredProducts =
     activeCategory === "All"
@@ -1165,7 +1181,7 @@ const Cart = () => {
         <div className="walletBanner">
           <div className="walletLeft">
             <AccountBalanceWalletOutlinedIcon
-              sx={{ fontSize: 28, color: "#61027b" }}
+              sx={{ fontSize: 28, color: "var(--accent)" }}
             />
             <div className="walletInfo">
               <p className="walletLabel">Wallet Balance</p>
@@ -1195,6 +1211,7 @@ const Cart = () => {
             </button>
             <button
               className="walletBtn historyBtn"
+              aria-label="Wallet history"
               onClick={() => navigate("/wallet")}
             >
               <HistoryIcon sx={{ fontSize: 16 }} />
@@ -1216,6 +1233,7 @@ const Cart = () => {
           {searchQuery && (
             <button
               className="category-toggle"
+              aria-label="Clear search"
               onClick={() => {
                 setSearchQuery("");
                 setSearchResults(null);
@@ -1260,7 +1278,7 @@ const Cart = () => {
         <OrdersTab />
       ) : searchResults !== null ? (
         // ── search results ────────────────────────────────────────────
-        <div style={{ padding: "1rem" }}>
+        <div>
           {searching && (
             <p
               style={{
@@ -1274,14 +1292,8 @@ const Cart = () => {
           )}
           {searchResults.vendors?.length > 0 && (
             <div style={{ marginBottom: "1.5rem" }}>
-              <h3
-                style={{
-                  color: "var(--accent)",
-                  fontSize: "14px",
-                  marginBottom: "0.8rem",
-                }}
-              >
-                🏪 Shops ({searchResults.vendors.length})
+              <h3 className="resultTitle">
+                Shops ({searchResults.vendors.length})
               </h3>
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "8px" }}
@@ -1290,18 +1302,9 @@ const Cart = () => {
                   <div
                     key={v.id}
                     onClick={() => navigate(`/shop/${v.slug}`)}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "12px",
-                      padding: "12px",
-                      background: "var(--bg-card)",
-                      borderRadius: "12px",
-                      border: "1px solid var(--border)",
-                      cursor: "pointer",
-                    }}
+                    className="shopResult"
                   >
-                    <UserAvatar avatar_url={v.avatar_url} size={48} />
+                    <UserAvatar avatar_url={v.avatar_url} name={v.business_name} size={44} />
                     <div style={{ flex: 1 }}>
                       <p
                         style={{
@@ -1330,7 +1333,7 @@ const Cart = () => {
                         fontWeight: 600,
                       }}
                     >
-                      Visit →
+                      Visit
                     </span>
                   </div>
                 ))}
@@ -1339,21 +1342,16 @@ const Cart = () => {
           )}
           {searchResults.products?.length > 0 && (
             <div>
-              <h3
-                style={{
-                  color: "var(--accent)",
-                  fontSize: "14px",
-                  marginBottom: "0.8rem",
-                }}
-              >
-                📦 Products ({searchResults.products.length})
+              <h3 className="resultTitle">
+                Products ({searchResults.products.length})
               </h3>
               <div className="shoppingRoll">
                 {searchResults.products.map((p) => (
                   <ProductCard
                     key={p.id}
                     product={p}
-                    onDeleted={handleProductDeleted}
+                    onChanged={fetchProducts}
+                    onEdit={setEditing}
                   />
                 ))}
               </div>
@@ -1387,9 +1385,11 @@ const Cart = () => {
               <CategoryRowSkeleton />
               <CategoryRowSkeleton />
             </>
-          ) : Object.keys(filteredProducts).length === 0 ? (
-            <p style={{ textAlign: "center", color: "#888", padding: "2rem" }}>
-              No products yet.
+          ) : Object.values(filteredProducts).every((items) => !items?.length) ? (
+            <p className="cartEmpty">
+              {activeCategory === "All"
+                ? "Nothing for sale yet."
+                : `Nothing in ${activeCategory} yet. Try another category.`}
             </p>
           ) : (
             Object.entries(filteredProducts).map(([category, items]) => (
@@ -1397,7 +1397,8 @@ const Cart = () => {
                 key={category}
                 category={category}
                 products={items}
-                onDeleted={handleProductDeleted}
+                onChanged={fetchProducts}
+                onEdit={setEditing}
               />
             ))
           )}
@@ -1410,29 +1411,17 @@ const Cart = () => {
           className="fab-create"
           onClick={() => setShowUpload(true)}
           title="Upload Product"
-          style={{ background: "#61027b" }}
         >
           <AddIcon />
         </button>
       )}
 
       {/* ── Modals ── */}
-      {showUpload && (
-        <UploadProductModal
-          onClose={() => setShowUpload(false)}
-          onUploaded={(product) => {
-            setProducts((prev) => {
-              const updated = {
-                ...prev,
-                [product.category]: [
-                  product,
-                  ...(prev[product.category] || []),
-                ],
-              };
-              sessionStorage.setItem("products_cache", JSON.stringify(updated));
-              return updated;
-            });
-          }}
+      {(showUpload || editing) && (
+        <ProductModal
+          product={editing}
+          onClose={() => { setShowUpload(false); setEditing(null); }}
+          onSaved={fetchProducts}
         />
       )}
       {showWithdraw && (
@@ -1458,7 +1447,6 @@ const Cart = () => {
         balanceCache.value = updated
         return updated
       })
-      setShowTransfer(false)
     }}
   />
 )}

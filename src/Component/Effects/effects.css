@@ -1,0 +1,169 @@
+/* Orbs, light and movement. List and popup animations live in src/motion.css. */
+
+.orbField {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Soft orbs of light drifting behind every page ── */
+.ambientLight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambientLight span {
+  position: absolute;
+  width: 62vmax;
+  height: 62vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow) 0%, transparent 66%);
+}
+
+.ambientLight span:nth-child(1) { --glow: var(--glow-1); top: -24vmax; right: -22vmax; }
+.ambientLight span:nth-child(2) { --glow: var(--glow-2); bottom: -30vmax; left: -24vmax; }
+.ambientLight span:nth-child(3) { --glow: var(--glow-3); top: 28%; left: 38%; width: 40vmax; height: 40vmax; }
+
+/* ── Sign-in: the orbs fill the orchid panel, the C floats among them ── */
+.authOrbs {
+  inset: 0 0 auto 0;
+  height: 250px;
+  border-radius: 0 0 0 96px;
+  background: var(--orchid);
+}
+
+@media (min-width: 900px) {
+  .authOrbs {
+    inset: 0 auto 0 0;
+    width: 46%;
+    height: 100%;
+    min-height: 100vh;
+    border-radius: 0 0 220px 0;
+  }
+}
+
+.flyingHeart {
+  position: fixed;
+  z-index: 9999;
+  color: var(--like);
+  pointer-events: none;
+}
+
+.flyingHeart svg { display: block; }
+
+/* ── Light to dark: the new theme opens out from the button ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes driftA { to { transform: translate(-16vmax, 14vmax) scale(1.18); } }
+  @keyframes driftB { to { transform: translate(18vmax, -12vmax) scale(1.12); } }
+  @keyframes driftC { to { transform: translate(-22vmax, -10vmax) scale(0.8); } }
+
+  .ambientLight span:nth-child(1) { animation: driftA 26s ease-in-out infinite alternate; }
+  .ambientLight span:nth-child(2) { animation: driftB 32s ease-in-out infinite alternate; }
+  .ambientLight span:nth-child(3) { animation: driftC 38s ease-in-out infinite alternate; }
+
+  /* ── Greeting ── */
+  @keyframes wordsRise {
+    from { opacity: 0; transform: translateY(28px); filter: blur(6px); }
+  }
+
+  .homeHeroGreeting { animation: wordsRise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms backwards; }
+  .homeHeroLine { animation: wordsRise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 240ms backwards; }
+  .homeHeroButtons { animation: wordsRise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 360ms backwards; }
+
+  /* ── The C on the sign-in page floats ── */
+  @keyframes floatC {
+    from { transform: translateY(-7px) rotate(-1.2deg); }
+    to   { transform: translateY(8px) rotate(1.2deg); }
+  }
+  .auth-root::after { animation: floatC 5.5s ease-in-out infinite alternate; }
+
+  /* ── Photos lean towards the pointer and catch the light ── */
+  .ImgOrVideo, .goodsImage, .pickImage, .shopProductImg, .productDetailImage,
+  .walletBanner, .walletBalanceCard, .leaderboardPodium {
+    transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 500ms ease-out;
+  }
+
+  .isTilting {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.012);
+    box-shadow: 0 22px 44px -18px var(--lift);
+    transition-duration: 160ms, 300ms;
+  }
+
+  .ImgOrVideo, .goodsImage, .walletBanner, .walletBalanceCard { position: relative; }
+
+  :is(.ImgOrVideo, .goodsImage, .productDetailImage, .walletBanner, .walletBalanceCard)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 0%), rgba(255, 255, 255, 0.38), transparent 46%);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 350ms ease-out;
+  }
+
+  .isTilting::after { opacity: 1 !important; }
+
+  /* ── The wallet: light passes across it now and then ── */
+  @keyframes sheen {
+    0%, 62% { background-position: 170% 0; }
+    100%    { background-position: -70% 0; }
+  }
+
+  .walletBanner::before,
+  .walletBalanceCard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.34) 50%, transparent 60%) no-repeat;
+    background-size: 220% 100%;
+    animation: sheen 7s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* ── Buttons you are meant to press ── */
+  .fab-create svg,
+  .newMessageBtn svg { transition: transform 450ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .fab-create:hover svg,
+  .newMessageBtn:hover svg { transform: rotate(90deg); }
+
+  @keyframes breathe {
+    0%, 100% { box-shadow: 0 6px 20px rgba(44, 26, 51, 0.18), 0 0 0 0 color-mix(in srgb, var(--orchid) 55%, transparent); }
+    50%      { box-shadow: 0 6px 20px rgba(44, 26, 51, 0.18), 0 0 0 13px transparent; }
+  }
+  .fab-create { animation: breathe 3.4s ease-in-out infinite; }
+
+  .navItem .navIcon { transition: transform 350ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  @media (hover: hover) {
+    .navItem:hover .navIcon { transform: translateY(-3px); }
+    .shopRowItem:hover .shopRowPhoto { transform: translateY(-5px); }
+  }
+  .shopRowPhoto { transition: transform 450ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+
+  /* ── Photos settle into their frame as you scroll to them ── */
+  @supports (animation-timeline: view()) {
+    @keyframes settle {
+      from { transform: scale(1.22) translateY(4%); }
+      to   { transform: scale(1); }
+    }
+
+    .ImgOrVideo img,
+    .ImgOrVideo video {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}

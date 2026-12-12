@@ -1,129 +1,133 @@
+/* Phones: photo, then details, with the buy button kept in reach.
+   Desktop: photo on the left, details on the right. */
 .productDetailPage {
+  max-width: 1080px;
   min-height: 100vh;
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
+  margin: 0 auto;
 }
 
 .productDetailHeader {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 20px;
-  background: var(--bg-card);
-  border-bottom: 1.5px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg);
 }
 
 .productDetailHeader h2 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--accent);
-  margin: 0;
+  color: var(--text-secondary);
+  font-size: 16px;
+  font-weight: 400;
 }
+
+.productDetailHeader .backBtn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-primary);
+}
+
+.productDetailHeader .backBtn:hover { background: var(--accent-light); }
 
 .productDetailImage {
-  width: 100%;
-  max-height: 380px;
-  background: var(--bg-card);
   position: relative;
   overflow: hidden;
+  border-radius: 0 0 0 var(--sweep);
+  background: var(--accent-light);
 }
 
-.productDetailImage img {
-  width: 100%;
-  max-height: 380px;
-  object-fit: cover;
+.productDetailImage img,
+.noImage {
   display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 60vh;
+  object-fit: cover;
 }
 
 .noImage {
-  width: 100%;
-  height: 200px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
   font-size: 14px;
-  background: var(--accent-light);
 }
 
 .discountBadge {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  background: #e53935;
-  color: #fff;
-  font-size: 12px;
+  top: 16px;
+  right: 16px;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 15px;
   font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 99px;
 }
 
 .productDetailBody {
-  padding: 1.2rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  max-width: 680px;
-  margin: 0 auto;
-  width: 90%;
+  gap: 18px;
+  padding: 26px 16px;
 }
 
 .productDetailTop {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .productDetailName {
-  font-size: 1.2rem;
-  font-weight: 700;
   color: var(--text-primary);
-  margin: 0;
-  flex: 1;
+  font-size: 42px;
+  line-height: 1.05;
+  font-family: var(--display);
+  font-size-adjust: none;
+  font-weight: 400;
 }
 
 .productDetailPricing {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
+  align-items: baseline;
+  gap: 10px;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .productDetailPrice {
-  font-size: 1.3rem;
+  color: var(--text-primary);
+  font-size: 25px;
   font-weight: 700;
-  color: var(--accent);
-  margin: 0;
 }
 
 .productDetailFakePrice {
-  text-decoration: line-through;
   color: var(--text-secondary);
-  font-size: 13px;
-  margin: 0;
+  font-size: 15px;
+  text-decoration: line-through;
 }
 
 .productDetailRating {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
+.productDetailRating .MuiSvgIcon-root { color: var(--star); }
+
 .productDetailRating span {
-  font-size: 13px;
+  margin-left: 6px;
   color: var(--text-secondary);
-  margin-left: 4px;
+  font-size: 14px;
 }
 
 .productDetailUnits {
-  font-size: 13px;
   color: var(--text-secondary);
-  margin: 0;
+  font-size: 14px;
 }
 
 .productDetailSection {
@@ -133,73 +137,68 @@
 }
 
 .productDetailSection h3 {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-  margin: 0;
+  color: var(--text-primary);
+  font-size: 25px;
+  line-height: 1.1;
+  font-family: var(--display);
+  font-size-adjust: none;
+  font-weight: 400;
 }
 
 .productDetailSection p {
-  font-size: 14px;
   color: var(--text-secondary);
-  line-height: 1.6;
-  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
 }
 
 .sellerCard {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--bg-card);
-  border-radius: 12px;
-  padding: 12px;
-  border: 1.5px solid var(--border);
+  border-radius: 44px var(--radius) var(--radius) 44px;
+  padding: 14px 20px 14px 14px;
+  background: var(--accent-light);
   cursor: pointer;
-  transition: background 0.2s;
 }
 
-.sellerCard:hover { background: var(--accent-light); }
+.sellerCard > .MuiSvgIcon-root { color: var(--text-secondary); }
 
 .sellerInfo {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  min-width: 0;
 }
 
 .sellerInfo strong {
-  font-size: 14px;
   color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .sellerInfo span {
-  font-size: 12px;
   color: var(--text-secondary);
-}
-
-.sellerCategory {
-  font-size: 11px !important;
-  color: var(--accent) !important;
-  font-weight: 500;
+  font-size: 13px;
 }
 
 .trustBadges {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
 
-.trustBadge {
+.trustBadges .trustBadge {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--accent-light);
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 12px;
-  color: var(--accent);
-  font-weight: 500;
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
 }
+
+.trustBadges .MuiSvgIcon-root { color: var(--accent); }
 
 .quantitySelector {
   display: flex;
@@ -208,63 +207,72 @@
 }
 
 .quantitySelector p {
-  font-size: 14px;
-  font-weight: 600;
   color: var(--text-primary);
-  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .quantityControls {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .quantityControls button {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border);
-  background: var(--bg-card);
-  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-light);
+  color: var(--accent);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease;
 }
 
-.quantityControls button:hover:not(:disabled) {
-  background: var(--accent);
-  color: #fff;
-}
-
-.quantityControls button:disabled { opacity: 0.4; cursor: not-allowed; }
+.quantityControls button:hover:not(:disabled) { background: var(--border); }
+.quantityControls button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .quantityControls span {
-  font-size: 16px;
-  font-weight: 700;
+  min-width: 32px;
   color: var(--text-primary);
-  min-width: 24px;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
   text-align: center;
 }
 
 .buyNowBtn {
+  position: sticky;
+  bottom: 16px;
   width: 100%;
-  padding: 1rem;
-  background: var(--accent);
-  color: #fff;
+  min-height: 58px;
   border: none;
-  border-radius: 12px;
-  font-size: 1rem;
+  border-radius: 999px;
+  background: var(--orchid);
+  color: var(--on-orchid);
+  box-shadow: 0 6px 20px rgba(44, 26, 51, 0.14);
+  font-size: 18px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s;
-  margin-top: 0.5rem;
+  transition: background-color 0.2s ease;
 }
 
-.buyNowBtn:hover:not(:disabled) { background: var(--accent-mid); }
-.buyNowBtn:disabled { background: var(--text-secondary); cursor: not-allowed; }
+.buyNowBtn:hover:not(:disabled) { background: var(--orchid-hover); }
+
+.buyNowBtn:disabled {
+  background: var(--border);
+  color: var(--text-secondary);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── Confirm purchase ── */
+.modalBtns .submitBtn { background: var(--orchid); color: var(--on-orchid); font-weight: 700; }
+.modalBtns .submitBtn:hover:not(:disabled) { background: var(--orchid-hover); }
+.escrowNotice .MuiSvgIcon-root { color: var(--accent); }
 
 .buyProductSummary {
   display: flex;
@@ -308,8 +316,8 @@
 }
 
 .escrowNotice p {
-  font-size: 12px;
-  color: var(--accent);
+  font-size: 13px;
+  color: var(--text-secondary);
   margin: 0;
   line-height: 1.5;
 }
@@ -317,7 +325,7 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.5);
+  background: rgba(30, 22, 34, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -327,8 +335,8 @@
 
 .modalBox {
   background: var(--bg-card);
-  border-radius: 16px;
-  padding: 2rem;
+  border-radius: 64px 24px 24px 24px;
+  padding: 28px 24px 24px;
   width: 90%;
   max-width: 440px;
   display: flex;
@@ -339,15 +347,18 @@
 }
 
 .modalTopRow {
+  padding-left: 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .modalTopRow h2 {
-  color: var(--accent);
-  font-size: 1.2rem;
-  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 29px;
+  font-family: var(--display);
+  font-size-adjust: none;
+  font-weight: 400;
 }
 
 .modalCloseBtn {
@@ -374,9 +385,9 @@
 .cancelBtn {
   flex: 1;
   padding: 0.8rem;
-  border: 1.5px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-card);
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-light);
   color: var(--text-secondary);
   cursor: pointer;
 }
@@ -385,8 +396,8 @@
   flex: 2;
   padding: 0.8rem;
   border: none;
-  border-radius: 8px;
-  background: var(--accent);
+  border-radius: 999px;
+  background: var(--accent-solid);
   color: #fff;
   cursor: pointer;
   font-weight: 600;
@@ -395,3 +406,8 @@
 
 .submitBtn:hover:not(:disabled) { background: var(--accent-mid); }
 .submitBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* keep the last button clear of the floating bottom bar */
+@media (max-width: 639px), (max-width: 1024px) and (orientation: portrait) {
+  .productDetailPage { padding-bottom: calc(var(--tabbar-h) + 32px); }
+}

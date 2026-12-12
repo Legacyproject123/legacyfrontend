@@ -12,10 +12,13 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/bellefair": "^5.3.1",
     "@mui/icons-material": "^7.3.6",
     "@mui/material": "^7.3.6",
     "axios": "^1.15.2",
     "dotenv": "^17.4.2",
+    "lucide-react": "^1.91.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.12.0",

@@ -3,8 +3,10 @@ import axios from "axios"
 import { useAuth } from "../Context/AuthContext"
 import { API_URL } from "../Authentication/Authentication"
 import UserAvatar from "../Common/UserAvatar"
-import EmojiEventsIcon from "@mui/icons-material/EmojiEvents"
-import CloseIcon from "@mui/icons-material/Close"
+import {
+  TrophyIcon as EmojiEventsIcon,
+  XIcon as CloseIcon,
+} from "../Common/icons"
 
 export default function FanFavoriteBanner() {
 
@@ -67,8 +69,8 @@ export default function FanFavoriteBanner() {
 
   return (
     <div style={{
-      background: "linear-gradient(135deg, #61027b, #9c01c6)",
-      borderRadius: "16px",
+      background: "var(--accent-solid)",
+      borderRadius: "var(--radius)",
       padding: "1rem",
       marginBottom: "0.8em",
       position: "relative",
@@ -77,6 +79,7 @@ export default function FanFavoriteBanner() {
 
       {/* ── close button ── */}
       <button
+        aria-label="Hide voting"
         onClick={handleDismiss}
         style={{
           position: "absolute", top: 10, right: 10,
@@ -94,7 +97,7 @@ export default function FanFavoriteBanner() {
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: "0.8rem" }}>
         <EmojiEventsIcon sx={{ fontSize: 22, color: "#f5a623" }} />
         <p style={{ color: "#fff", fontWeight: 700, fontSize: 15, margin: 0 }}>
-          Fan Favorite — Vote Now!
+          Vote for your fan favorite
         </p>
         <span style={{
           fontSize: 11, color: "rgba(255,255,255,0.7)",
@@ -127,7 +130,7 @@ export default function FanFavoriteBanner() {
               minWidth: "100px"
             }}
           >
-            <UserAvatar avatar_url={nominee.avatar_url} size={44} />
+            <UserAvatar avatar_url={nominee.avatar_url} name={nominee.username} size={44} />
             <p style={{
               color: "#fff", fontSize: 12, fontWeight: 600,
               margin: 0, textAlign: "center",
@@ -142,7 +145,7 @@ export default function FanFavoriteBanner() {
               disabled={voting !== null}
               style={{
                 background: voting === nominee.id ? "#f5a623" : "#fff",
-                color: "#61027b",
+                color: "#562068",
                 border: "none",
                 borderRadius: "20px",
                 padding: "4px 14px",

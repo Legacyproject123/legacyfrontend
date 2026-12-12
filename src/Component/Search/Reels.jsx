@@ -1,15 +1,17 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import axios from "axios"
-import FavoriteIcon from "@mui/icons-material/Favorite"
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder"
-import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline"
-import RepeatIcon from "@mui/icons-material/Repeat"
-import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder"
-import BookmarkIcon from "@mui/icons-material/Bookmark"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
-import VolumeOffIcon from "@mui/icons-material/VolumeOff"
-import VolumeUpIcon from "@mui/icons-material/VolumeUp"
+import {
+  HeartSolidIcon as FavoriteIcon,
+  HeartIcon as FavoriteBorderIcon,
+  MessageCircleIcon as ChatBubbleOutlineIcon,
+  Repeat2Icon as RepeatIcon,
+  BookmarkIcon as BookmarkBorderIcon,
+  BookmarkSolidIcon as BookmarkIcon,
+  ArrowLeftIcon as ArrowBackIcon,
+  VolumeXIcon as VolumeOffIcon,
+  Volume2Icon as VolumeUpIcon,
+} from "../Common/icons"
 import UserAvatar from "../Common/UserAvatar"
 import { useAuth } from "../Context/AuthContext"
 import { API_URL } from "../Authentication/Authentication"
@@ -133,12 +135,12 @@ const goToProfile = () => {
             <span className="reelActionCount">{video.comments_count}</span>
           </button>
           <button className="reelActionBtn" onClick={() => onRepost(video)}>
-            <RepeatIcon sx={{ fontSize: 26, color: video.reposted_by_me ? "#17bf63" : "#fff" }} />
+            <RepeatIcon sx={{ fontSize: 26, color: video.reposted_by_me ? "var(--repost)" : "#fff" }} />
             <span className="reelActionCount">{video.reposts_count}</span>
           </button>
           <button className="reelActionBtn" onClick={() => onBookmark(video)}>
             {video.bookmarked_by_me
-              ? <BookmarkIcon sx={{ fontSize: 26, color: "#61027b" }} />
+              ? <BookmarkIcon sx={{ fontSize: 26, color: "var(--accent)" }} />
               : <BookmarkBorderIcon sx={{ fontSize: 26, color: "#fff" }} />}
           </button>
         </div>
@@ -179,12 +181,12 @@ const goToProfile = () => {
           <span className="reelActionCount">{video.comments_count}</span>
         </button>
         <button className="reelActionBtn" onClick={() => onRepost(video)}>
-          <RepeatIcon sx={{ fontSize: 26, color: video.reposted_by_me ? "#17bf63" : "#fff" }} />
+          <RepeatIcon sx={{ fontSize: 26, color: video.reposted_by_me ? "var(--repost)" : "#fff" }} />
           <span className="reelActionCount">{video.reposts_count}</span>
         </button>
         <button className="reelActionBtn" onClick={() => onBookmark(video)}>
           {video.bookmarked_by_me
-            ? <BookmarkIcon sx={{ fontSize: 26, color: "#61027b" }} />
+            ? <BookmarkIcon sx={{ fontSize: 26, color: "var(--accent)" }} />
             : <BookmarkBorderIcon sx={{ fontSize: 26, color: "#fff" }} />}
         </button>
       </div>

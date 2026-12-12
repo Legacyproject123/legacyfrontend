@@ -2,7 +2,9 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import axios from "axios"
 import { API_URL } from "../Authentication/Authentication"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
+import {
+  ArrowLeftIcon as ArrowBackIcon,
+} from "../Common/icons"
 import "./Auth.css"
 
 export default function ForgotPassword() {
@@ -50,7 +52,7 @@ export default function ForgotPassword() {
   const handleResetPassword = async (e) => {
     e.preventDefault()
     if (password !== confirm) { setError("Passwords do not match"); return }
-    if (password.length < 6)  { setError("Password must be at least 6 characters"); return }
+    if (password.trim().length < 8) { setError("Password must be at least 8 characters"); return }
     setLoading(true); setError("")
     try {
       await axios.post(`${API_URL}/auth/reset-password`, {
@@ -111,7 +113,7 @@ export default function ForgotPassword() {
                   required
                 />
               </div>
-              {error && <p style={{ color: "#e53935", fontSize: 13 }}>{error}</p>}
+              {error && <p style={{ color: "var(--danger)", fontSize: 13 }}>{error}</p>}
               <button type="submit" className="submit-btn" disabled={loading}>
                 {loading ? "Sending..." : "Send Reset Code"}
               </button>
@@ -136,7 +138,7 @@ export default function ForgotPassword() {
                   required
                 />
               </div>
-              {error && <p style={{ color: "#e53935", fontSize: 13 }}>{error}</p>}
+              {error && <p style={{ color: "var(--danger)", fontSize: 13 }}>{error}</p>}
               <button type="submit" className="submit-btn" disabled={loading}>
                 {loading ? "Verifying..." : "Verify Code"}
               </button>
@@ -179,21 +181,21 @@ export default function ForgotPassword() {
                   required
                   style={{
                     borderColor: confirm.length > 0
-                      ? password === confirm ? "#17bf63" : "#e53935"
+                      ? password === confirm ? "var(--repost)" : "var(--danger)"
                       : undefined
                   }}
                 />
                 {confirm.length > 0 && (
                   <p style={{
                     fontSize: 11, margin: "3px 0 0",
-                    color: password === confirm ? "#17bf63" : "#e53935"
+                    color: password === confirm ? "var(--repost)" : "var(--danger)"
                   }}>
                     {password === confirm ? "✓ Passwords match" : "✕ Passwords do not match"}
                   </p>
                 )}
               </div>
-              {error   && <p style={{ color: "#e53935", fontSize: 13 }}>{error}</p>}
-              {success && <p style={{ color: "#17bf63", fontSize: 13, fontWeight: 600 }}>{success}</p>}
+              {error   && <p style={{ color: "var(--danger)", fontSize: 13 }}>{error}</p>}
+              {success && <p style={{ color: "var(--repost)", fontSize: 13, fontWeight: 600 }}>{success}</p>}
               <button type="submit" className="submit-btn" disabled={loading}>
                 {loading ? "Resetting..." : "Reset Password"}
               </button>

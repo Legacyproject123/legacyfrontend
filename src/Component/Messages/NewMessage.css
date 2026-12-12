@@ -1,0 +1,127 @@
+.modalBox.newMessageBox {
+  max-width: 480px;
+  height: min(640px, 86dvh);
+  max-height: none;
+  padding: 28px 12px 0;
+  overflow: hidden;
+}
+
+.newMessageBox .modalTopRow { padding: 0 10px 0 28px; }
+
+.newMessageSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  margin: 0 12px;
+  border-radius: 999px;
+  padding: 0 18px;
+  background: var(--accent-light);
+  color: var(--text-secondary);
+}
+
+.newMessageSearch:focus-within { box-shadow: 0 0 0 2px var(--orchid); }
+
+.newMessageSearch input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.newMessageList {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0 20px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.newMessageList h3 {
+  margin: 10px 12px 10px;
+  color: var(--text-primary);
+  font-family: var(--display);
+  font-size: 23px;
+  font-size-adjust: none;
+  font-weight: 400;
+}
+
+.newMessageNote {
+  padding: 16px 12px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  text-align: center;
+}
+
+.recentRow {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.recentPerson {
+  flex: 0 0 78px;
+  border: none;
+  border-radius: 18px;
+  padding: 8px 4px;
+  background: none;
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.recentPerson span:last-child {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border: none;
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recentPerson:hover,
+.personRow:hover { background: var(--accent-light); }
+.personRow:disabled { cursor: default; opacity: 0.6; }
+
+.personWords { flex: 1; min-width: 0; }
+
+.personName,
+.personWords .personHandle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personName { color: var(--text-primary); font-size: 17px; font-weight: 500; }
+.personHandle { color: var(--text-secondary); font-size: 15px; }
+
+/* phones: a sheet that comes up from the bottom */
+@media (max-width: 639px) {
+  .modalOverlay.newMessageOverlay { align-items: flex-end; padding: 0; }
+  .modalBox.newMessageBox {
+    width: 100%;
+    max-width: none;
+    height: 88dvh;
+    border-radius: 72px 28px 0 0;
+  }
+}

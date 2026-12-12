@@ -11,7 +11,7 @@
 
 .comment-modal {
   background: var(--bg-card);
-  border-radius: 16px;
+  border-radius: 64px 24px 24px 24px;
   width: 100%;
   max-width: 520px;
   max-height: 80vh;
@@ -24,8 +24,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 24px 18px 12px 34px;
   gap: 10px;
 }
 
@@ -37,14 +36,14 @@
 }
 
 .comment-header-post strong {
-  font-size: 14px;
+  font-size: 16px;
   display: block;
   color: var(--text-primary);
 }
 
 .comment-header-post p {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--text-secondary);
   line-height: 1.4;
   display: -webkit-box;
@@ -81,13 +80,13 @@
 
 .comment-content {
   background: var(--accent-light);
-  border-radius: 12px;
-  /* padding: 8px 12px; */
+  border-radius: 6px 20px 20px 20px;
+  padding: 10px 16px;
   flex: 1;
 }
 
 .comment-content strong {
-  font-size: 13px;
+  font-size: 15px;
   display: block;
   margin-bottom: 2px;
   color: var(--accent);
@@ -95,13 +94,13 @@
 
 .comment-content p {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--text-primary);
   line-height: 1.4;
 }
 
 .comment-status {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--text-secondary);
   text-align: center;
   margin: auto;
@@ -112,19 +111,19 @@
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  border-top: 1px solid var(--border);
   background: var(--bg-card);
 }
 
 .comment-input {
   flex: 1;
-  padding: 9px 14px;
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  font-size: 14px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 16px;
   outline: none;
-  background: var(--bg);
+  background: var(--accent-light);
   color: var(--text-primary);
+  min-width: 0;
 }
 
 .comment-input:focus {
@@ -133,12 +132,12 @@
 }
 
 .comment-send-btn {
-  background: var(--accent);
-  color: #fff;
+  background: var(--orchid);
+  color: var(--on-orchid);
   border: none;
   border-radius: 50%;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;

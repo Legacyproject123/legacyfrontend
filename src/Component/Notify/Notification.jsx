@@ -1,20 +1,26 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import FavoriteIcon from "@mui/icons-material/Favorite";
-import CommentOutlinedIcon from "@mui/icons-material/CommentOutlined";
-import PersonAddOutlinedIcon from "@mui/icons-material/PersonAddOutlined";
-import DoneAllIcon from "@mui/icons-material/DoneAll";
+import {
+  HeartSolidIcon as FavoriteIcon,
+  MessageCircleIcon as CommentOutlinedIcon,
+  UserPlusIcon as PersonAddOutlinedIcon,
+  CheckCheckIcon as DoneAllIcon,
+  ShoppingBagIcon as ShoppingBagOutlinedIcon,
+  TruckIcon as LocalShippingOutlinedIcon,
+  StarSolidIcon as StarOutlinedIcon,
+  WalletIcon as AccountBalanceWalletOutlinedIcon,
+  Repeat2Icon as RepeatIcon,
+  CircleCheckIcon as CheckCircleOutlineIcon,
+  CircleXIcon as CancelOutlinedIcon,
+  TriangleAlertIcon as ReportProblemOutlinedIcon,
+  TrophyIcon as EmojiEventsIcon,
+} from "../Common/icons";
 import { API_URL } from "../Authentication/Authentication";
 import { useAuth } from "../Context/AuthContext";
 import UserAvatar from "../Common/UserAvatar";
 import "./Notification.css";
 
-import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
-import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
-import StarOutlinedIcon from "@mui/icons-material/StarOutlined";
-import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
-import RepeatIcon from "@mui/icons-material/Repeat";
 
 // ── Cache helpers (90 s TTL — notifications are time-sensitive) ───────────────
 const CACHE_KEY = "notif_cache";
@@ -61,17 +67,21 @@ function NotifSkeleton() {
 
 // ── Icons + Messages (unchanged) ──────────────────────────────────────────────
 function NotificationIcon({ type }) {
-  if (type === "like")       return <FavoriteIcon sx={{ fontSize: 16, color: "red" }} />;
+  if (type === "like")       return <FavoriteIcon sx={{ fontSize: 16, color: "var(--like)" }} />;
   if (type === "comment")    return <CommentOutlinedIcon sx={{ fontSize: 16, color: "#9c01c6" }} />;
-  if (type === "follow")     return <PersonAddOutlinedIcon sx={{ fontSize: 16, color: "#17bf63" }} />;
-  if (type === "repost")     return <RepeatIcon sx={{ fontSize: 16, color: "#61027b" }} />;
-  if (type === "order")      return <ShoppingBagOutlinedIcon sx={{ fontSize: 16, color: "#61027b" }} />;
-  if (type === "delivery")   return <LocalShippingOutlinedIcon sx={{ fontSize: 16, color: "#17bf63" }} />;
-  if (type === "review")     return <StarOutlinedIcon sx={{ fontSize: 16, color: "#f5a623" }} />;
-  if (type === "topup")      return <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 16, color: "#17bf63" }} />;
-  if (type === "withdrawal") return <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 16, color: "#f5a623" }} />;
-  if (type === "transfer")   return <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 16, color: "#61027b" }} />;
-  if (type === "purchase")   return <ShoppingBagOutlinedIcon sx={{ fontSize: 16, color: "#17bf63" }} />;
+  if (type === "follow")     return <PersonAddOutlinedIcon sx={{ fontSize: 16, color: "var(--repost)" }} />;
+  if (type === "repost")     return <RepeatIcon sx={{ fontSize: 16, color: "var(--accent)" }} />;
+  if (type === "order")      return <ShoppingBagOutlinedIcon sx={{ fontSize: 16, color: "var(--accent)" }} />;
+  if (type === "delivery")   return <LocalShippingOutlinedIcon sx={{ fontSize: 16, color: "var(--repost)" }} />;
+  if (type === "review")     return <StarOutlinedIcon sx={{ fontSize: 16, color: "var(--star)" }} />;
+  if (type === "topup")      return <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 16, color: "var(--repost)" }} />;
+  if (type === "withdrawal") return <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 16, color: "var(--star)" }} />;
+  if (type === "transfer")   return <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 16, color: "var(--accent)" }} />;
+  if (type === "purchase")   return <ShoppingBagOutlinedIcon sx={{ fontSize: 16, color: "var(--repost)" }} />;
+  if (type === "order_completed") return <CheckCircleOutlineIcon sx={{ fontSize: 16, color: "var(--repost)" }} />;
+  if (type === "order_cancelled") return <CancelOutlinedIcon sx={{ fontSize: 16, color: "var(--danger)" }} />;
+  if (type === "dispute")    return <ReportProblemOutlinedIcon sx={{ fontSize: 16, color: "var(--danger)" }} />;
+  if (type === "leaderboard") return <EmojiEventsIcon sx={{ fontSize: 16, color: "var(--star)" }} />;
   return null;
 }
 
@@ -84,9 +94,13 @@ function NotificationMessage({ type, senderName, postText }) {
   if (type === "delivery")   return <span>Your order from <strong>{senderName}</strong> has been marked delivered</span>;
   if (type === "review")     return <span><strong>{senderName}</strong> left you a review</span>;
   if (type === "topup")      return <span>Your wallet has been topped up successfully</span>;
-  if (type === "withdrawal") return <span>Your withdrawal has been processed</span>;
+  if (type === "withdrawal") return <span>Your withdrawal is being processed</span>;
   if (type === "transfer")   return <span><strong>{senderName}</strong> sent you a wallet transfer</span>;
   if (type === "purchase")   return <span>Your order for <strong>{senderName}</strong>'s product was placed successfully</span>;
+  if (type === "order_completed") return <span>An order was completed and the payment released</span>;
+  if (type === "order_cancelled") return <span>An order was cancelled and the buyer refunded</span>;
+  if (type === "dispute")    return <span><strong>{senderName}</strong> reported a problem with an order</span>;
+  if (type === "leaderboard") return <span>You placed on the leaderboard! 🎉</span>;
   return <span>New notification</span>;
 }
 
@@ -144,11 +158,13 @@ export default function Notifications() {
       if (notif.post_id) navigate(`/post/${notif.post_id}`);
     } else if (notif.type === "comment") {
       if (notif.post_id) navigate(`/post/${notif.post_id}?comments=open`);
-    } else if (["order", "delivery", "review", "purchase"].includes(notif.type)) {
+    } else if (["order", "delivery", "review", "purchase", "order_completed", "order_cancelled", "dispute"].includes(notif.type)) {
       if (notif.order_id) navigate(`/order/${notif.order_id}`);
       else navigate("/Cart");
     } else if (["topup", "withdrawal", "transfer"].includes(notif.type)) {
       navigate("/wallet");
+    } else if (notif.type === "leaderboard") {
+      navigate("/leaderboard/hall-of-fame");
     }
   };
 
@@ -185,7 +201,7 @@ export default function Notifications() {
             onClick={() => handleClick(n)}
           >
             <div className="notifAvatar">
-              <UserAvatar avatar_url={n.sender_avatar} size={42} />
+              <UserAvatar avatar_url={n.sender_avatar} name={n.sender_name} size={42} />
               <div className="notifTypeIcon">
                 <NotificationIcon type={n.type} />
               </div>

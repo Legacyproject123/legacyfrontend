@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from "react"
+import { createContext, useContext, useState, useEffect, useCallback } from "react"
 import axios from "axios"
 import { API_URL } from "../Authentication/Authentication"
 
@@ -6,10 +6,20 @@ const AuthContext = createContext()
 
 axios.defaults.withCredentials = true
 
+// One refresh at a time: requests that fail together all wait for the same one.
+let refreshing = null
+const refreshSession = () => {
+  refreshing ??= axios.post(`${API_URL}/auth/refresh`).finally(() => { refreshing = null })
+  return refreshing
+}
+
+const isExpired = (response) =>
+  response?.status === 401 ||
+  (response?.status === 403 && response.data?.error === "Invalid or expired token")
+
 export function AuthProvider({ children }) {
   const [user, setUser]       = useState(null)
   const [loading, setLoading] = useState(true)
-  const isRefreshing          = useRef(false) // prevent refresh loops
 
   const logout = useCallback(async () => {
     try {
@@ -17,7 +27,18 @@ export function AuthProvider({ children }) {
     } catch (err) {
       console.error("Logout request failed:", err)
     }
-    setUser(null)
+    // stop this device getting the old user's notifications
+    try {
+      const registration = await navigator.serviceWorker?.getRegistration()
+      const subscription = await registration?.pushManager?.getSubscription()
+      await subscription?.unsubscribe()
+    } catch (err) {
+      console.error("Push unsubscribe failed:", err)
+    }
+    // a full page load also drops the feed, wallet and shop caches kept in memory
+    sessionStorage.clear()
+    localStorage.removeItem("mode")
+    window.location.assign("/usersignIn")
   }, [])
 useEffect(() => {
 const init = async () => {
@@ -25,21 +46,17 @@ const init = async () => {
   try {
     const res = await axios.get(`${API_URL}/auth/me`, { timeout: 5000 })
     setUser(res.data.user)
-    subscribeToPush()
   } catch {
     try {
       await axios.post(`${API_URL}/auth/refresh`, {}, { timeout: 5000 })
       const res = await axios.get(`${API_URL}/auth/me`, { timeout: 5000 })
       setUser(res.data.user)
-      subscribeToPush()
     } catch {
       setUser(null)
     }
   } finally {
-    console.log("✅ finally ran") // ← add this
     setLoading(false)
     const splash = document.getElementById("splash")
-    console.log("splash el:", splash) // ← and this
     if (splash) {
       splash.classList.add("hidden")
       setTimeout(() => splash.remove(), 400)
@@ -67,6 +84,7 @@ const init = async () => {
   }, [])
 
   const subscribeToPush = useCallback(async () => {
+  if (!import.meta.env.VITE_VAPID_PUBLIC_KEY) return
   try {
     // check if browser supports push notifications
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return
@@ -101,6 +119,12 @@ const init = async () => {
   }
 }, [])
 
+  // after logging in as well as when the app opens
+  const userId = user?.id
+  useEffect(() => {
+    if (userId) subscribeToPush()
+  }, [userId, subscribeToPush])
+
   useEffect(() => {
     const interceptor = axios.interceptors.response.use(
       (res) => res,
@@ -108,20 +132,17 @@ const init = async () => {
         const original = error.config
 
         // never retry the refresh endpoint itself
-        if (original.url?.includes("/auth/refresh")) return Promise.reject(error)
+        if (!original || original.url?.includes("/auth/refresh")) return Promise.reject(error)
 
-        if (error.response?.status === 401 && !original._retry && !isRefreshing.current) {
-          original._retry    = true
-          isRefreshing.current = true
+        if (isExpired(error.response) && !original._retry) {
+          original._retry = true
           try {
-            await axios.post(`${API_URL}/auth/refresh`)
-            return axios(original)
+            await refreshSession()
           } catch {
             setUser(null)
             return Promise.reject(error)
-          } finally {
-            isRefreshing.current = false
           }
+          return axios(original)
         }
         return Promise.reject(error)
       }

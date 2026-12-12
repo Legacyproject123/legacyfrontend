@@ -3,18 +3,19 @@ import "./home.css";
 import axios from "axios";
 import PostCard from "./PostCard";
 
-import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import { useNavigate } from "react-router-dom";
 import UserAvatar from "../Common/UserAvatar";
-import VerifiedIcon from "@mui/icons-material/Verified";
-import StarIcon from "@mui/icons-material/Star";
+import {
+  BadgeCheckTintedIcon as VerifiedIcon,
+  StarSolidIcon as StarIcon,
+  PlusIcon as AddRoundedIcon,
+} from "../Common/icons";
 import FanFavoriteBanner from "./FanFavoriteBanner";
 
 import { useMode } from "../Context/modeContext";
 import { useAuth } from "../Context/AuthContext";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import HomeHero from "./HomeHero";
 import CreatePostModal from "../Post/Post";
-import { HeadingSmallDevice } from "../NavBar/Navbar";
 import { API_URL } from "../Authentication/Authentication";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -50,84 +51,94 @@ const isCacheValid = () =>
 function PostSkeleton() {
   return (
     <div className="skeleton-card">
+      <div className="skeleton-media shimmer" />
       <div className="skeleton-header">
         <div className="skeleton-avatar shimmer" />
         <div className="skeleton-lines">
-          <div className="skeleton-line shimmer" style={{ width: "40%" }} />
-          <div className="skeleton-line shimmer" style={{ width: "25%" }} />
+          <div className="skeleton-line shimmer" style={{ width: "45%", height: "18px" }} />
         </div>
       </div>
-      <div className="skeleton-line shimmer" style={{ width: "100%", height: "14px", marginBottom: "6px" }} />
-      <div className="skeleton-line shimmer" style={{ width: "80%", height: "14px", marginBottom: "6px" }} />
-      <div className="skeleton-line shimmer" style={{ width: "60%", height: "14px", marginBottom: "12px" }} />
-      <div className="skeleton-media shimmer" />
-      <div className="skeleton-footer">
-        {[1,2,3,4].map(i => (
-          <div key={i} className="skeleton-action shimmer" />
-        ))}
-      </div>
+      <div className="skeleton-line shimmer" style={{ width: "90%", marginBottom: "8px" }} />
+      <div className="skeleton-line shimmer" style={{ width: "60%" }} />
     </div>
   )
 }
 
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  MINI CAROUSEL
+//  HOW MANY COLUMNS OF POSTS FIT
+//  One on phones, up to four on a large PC screen. Follows the feed's own width.
 // ─────────────────────────────────────────────────────────────────────────────
-function MiniCarousel({ products }) {
-  const navigate = useNavigate()
-  const [index, setIndex] = useState(0)
+const MIN_COLUMN = 300
+const COLUMN_GAP = 28
+
+function useColumnCount() {
+  const ref = useRef(null)
+  const [count, setCount] = useState(1)
 
   useEffect(() => {
-    if (products.length === 0) return
-    const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % products.length)
-    }, 2500)
-    return () => clearInterval(interval)
-  }, [products.length])
+    const observer = new ResizeObserver(([entry]) => {
+      const fits = Math.floor((entry.contentRect.width + COLUMN_GAP) / (MIN_COLUMN + COLUMN_GAP))
+      const isWide = window.matchMedia("(min-width: 1025px), (orientation: landscape)").matches
+      setCount(isWide ? Math.min(4, Math.max(1, fits)) : 1)
+    })
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [])
 
-  if (products.length === 0) return null
-  console.log(products);
-  
+  return [ref, count]
+}
 
+// Puts each post in whichever column is shortest so far. Earlier posts never move
+// when more load, so the page doesn't jump while someone is reading.
+function splitIntoColumns(posts, count) {
+  const columns = Array.from({ length: count }, () => ({ height: 0, items: [] }))
+  posts.forEach((post, index) => {
+    const shortest = columns.reduce((a, b) => (b.height < a.height ? b : a))
+    shortest.items.push({ post, index })
+    shortest.height += post.media_url ? 3 : 1 // a photo post is about three times as tall
+  })
+  return columns.map(column => column.items)
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  PRODUCT TILE
+// ─────────────────────────────────────────────────────────────────────────────
+function ProductTile({ product }) {
+  const navigate = useNavigate()
   return (
-    <div className="mini-carousel">
-      <div
-        className="mini-track"
-        style={{ transform: `translateX(-${index * 100}%)` }}
-      >
-        {products.map((item, i) => (
-          <div
-            className="mini-slide"
-            key={item.id}
-            onClick={() => navigate(`/product/${item.id}`)}
-            style={{ cursor: "pointer" }}
-          >
-            {item.image_url
-              ? <img src={item.image_url} alt={item.name} className="bg" />
-              : <div className="bg" style={{ background: "var(--accent-light)" }} />
-            }
-            <div className="overlay">
-              <div className="user">
-                <UserAvatar avatar_url={item.display_avatar_url} size={32} />
-                <span>{item.business_name}</span>
-              </div>
-              <div style={{ fontSize: "12px", color: "#fff", fontWeight: 700 }}>
-                ₦{Number(item.price).toLocaleString()}
-              </div>
-              <div className="dots">
-                {products.map((_, d) => (
-                  <span
-                    key={d}
-                    className={d === index ? "dot active" : "dot"}
-                    onClick={(e) => { e.stopPropagation(); setIndex(d) }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+    <button type="button" className="pickTile" onClick={() => navigate(`/product/${product.id}`)}>
+      {product.image_url
+        ? <img src={product.image_url} alt="" loading="lazy" className="pickImage" />
+        : <span className="pickImage" />
+      }
+      <span className="pickName">{product.name}</span>
+      <span className="pickPrice">₦{Number(product.price).toLocaleString()}</span>
+    </button>
+  )
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  SUGGESTED SHOP OR PERSON
+// ─────────────────────────────────────────────────────────────────────────────
+function SuggestRow({ name, avatar_url, isVerified, meta, isFollowing, onOpen, onFollow }) {
+  return (
+    <div className="suggestRow">
+      <button type="button" className="suggestLink" onClick={onOpen}>
+        <UserAvatar avatar_url={avatar_url} name={name} size={40} />
+        <span className="suggestText">
+          <span className="suggestName">
+            <span>{name}</span>
+            {isVerified && <VerifiedIcon sx={{ fontSize: 15, color: "var(--accent)" }} />}
+          </span>
+          <span className="suggestMeta" style={{ display: "block" }}>{meta}</span>
+        </span>
+      </button>
+      <button type="button" className={isFollowing ? "followingBtn" : "followBtn"} onClick={onFollow}>
+        {isFollowing ? "Following" : "Follow"}
+      </button>
     </div>
   )
 }
@@ -140,7 +151,7 @@ function Home() {
   const [posts,          setPosts]          = useState([])
   const [feedLoading,    setFeedLoading]    = useState(true)   // first load
   const [loadingMore,    setLoadingMore]    = useState(false)  // subsequent pages
-  const [feedError,      setFeedError]      = useState("")
+  const [failedPage,     setFailedPage]     = useState(0)      // page that did not load, 0 if none
   const [page,           setPage]           = useState(1)
   const [hasMore,        setHasMore]        = useState(true)   // are there more pages?
   const [showCompose,    setShowCompose]    = useState(false)
@@ -155,6 +166,7 @@ function Home() {
   // IntersectionObserver watches this — when it becomes visible,
   // we know the user has scrolled to the bottom and we fetch the next page
   const bottomRef = useRef(null)
+  const [feedRef, columnCount] = useColumnCount()
 
   const { activeIdentity }                  = useMode()
   const { user: me, loading: authLoading } = useAuth()
@@ -208,6 +220,7 @@ function Home() {
       // page 1 → replace entire feed
       // page 2+ → append to existing posts
       setPosts(prev => append ? [...prev, ...newPosts] : newPosts)
+      setFailedPage(0)
       setHasMore(more)
       setPage(pageNum)
 
@@ -220,7 +233,7 @@ function Home() {
       }
 
     } catch (err) {
-      setFeedError("Failed to load posts.")
+      setFailedPage(pageNum)
     } finally {
       setFeedLoading(false)
       setLoadingMore(false)
@@ -244,7 +257,8 @@ function Home() {
   //   - We stop when hasMore is false (backend says no more posts)
   useEffect(() => {
   if (!bottomRef.current) return
-  if (!hasMore || feedLoading) return // ← don't even attach if nothing to load
+  // a failed page waits for "Try again", or an unreachable server would be asked forever
+  if (!hasMore || feedLoading || failedPage) return
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -257,7 +271,7 @@ function Home() {
 
   observer.observe(bottomRef.current)
   return () => observer.disconnect()
-}, [hasMore, feedLoading, loadingMore]) // ← stable deps, no fetchFeed here
+}, [hasMore, feedLoading, loadingMore, failedPage]) // ← stable deps, no fetchFeed here
 
 useEffect(() => {
   if (page === 1) return // ← initial load handled separately
@@ -407,7 +421,7 @@ useEffect(() => {
     } catch (err) {
       setPosts(prev => prev.map(p =>
         p.id === post.id
-          ? { ...p, reposted_by_me: !reposted, reposts_count: reposted ? Number(p.reposts_count) - 1 : Number(p.reposts_count) + 1 }
+          ? { ...p, reposted_by_me: reposted, reposts_count: reposted ? Number(p.reposts_count) + 1 : Number(p.reposts_count) - 1 }
           : p
       ))
       console.error("Repost error:", err)
@@ -433,7 +447,7 @@ useEffect(() => {
     } catch (err) {
       setPosts(prev => prev.map(p =>
         p.id === post.id
-          ? { ...p, bookmarked_by_me: !bookmarked, bookmarks_count: bookmarked ? Number(p.bookmarks_count) - 1 : Number(p.bookmarks_count) + 1 }
+          ? { ...p, bookmarked_by_me: bookmarked, bookmarks_count: bookmarked ? Number(p.bookmarks_count) + 1 : Number(p.bookmarks_count) - 1 }
           : p
       ))
       console.error("Bookmark error:", err)
@@ -490,139 +504,86 @@ const preloadMedia = (posts, currentIndex) => {
     }
   })
 }
+  const shownPosts = posts.filter(post => post && post.id)
+  useEffect(() => { preloadMedia(posts, 0) }, [posts])
+
+  const openShop = (vendor) => {
+    const slug = vendor.business_name?.toLowerCase().replace(/ /g, "-")
+    if (slug) navigate(`/shop/${slug}`)
+  }
+
   // ── RENDER ────────────────────────────────────────────────────────────────
   return (
-    <>
-      <HeadingSmallDevice />
+    <div className="homePage">
+      {!authLoading && (
+        <HomeHero
+          name={me ? activeIdentity.name || me.username : null}
+          isGuest={!me}
+          onCompose={() => setShowCompose(true)}
+        />
+      )}
 
       <div className="homeMain">
 
-        {/* ── Left sidebar ── */}
-        <div className="topAccSection">
-          <h1>Top Business</h1>
-          <div className="topVendorSection">
-            {topVendors.length === 0 && !sidebarLoading && (
-              <p style={{ fontSize: "13px", color: "#888", padding: "0.5rem" }}>No vendors yet.</p>
-            )}
-            {topVendors.map((v) => (
-              <div className="vendorAcc" key={v.id}>
-                <div className="vendorProfileAccount" onClick={() => {
-  const slug = v.business_name?.toLowerCase().replace(/ /g, "-")
-  if (slug) navigate(`/shop/${slug}`)
-}} style={{ cursor: "pointer" }}>
-                  <UserAvatar avatar_url={v.avatar_url} size={42} />
-                  <div>
-                    <p className="pUsername" style={{ fontWeight: 600, fontSize: "13px", margin: 0, display: "flex", alignItems: "center", gap: "3px" }}>
-                      {v.business_name || v.name}
-                      {v.is_verified && <VerifiedIcon sx={{ fontSize: 13, color: "#61027b" }} />}
-                    </p>
-                    <p style={{ fontSize: "11px", color: "#888", margin: 0, display: "flex", alignItems: "center", gap: "2px" }}>
-                      <StarIcon sx={{ fontSize: 11, color: "#f5a623" }} />
-                      {v.avg_rating > 0 ? Number(v.avg_rating).toFixed(1) : "New"} · {v.completed_orders} orders
-                    </p>
-                  </div>
-                </div>
-                <div className="fllw-Icon-Btn">
-                  <button className={v.is_following ? "followingBtn" : "followBtn"} onClick={() => handleVendorFollow(v.id)}>
-                    {v.is_following ? "Following" : "Follow"}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+        {/* ── Feed ── */}
+        <main className="feedsSection" ref={feedRef}>
 
-          <h1>Top Account</h1>
-          <div className="topVendorSection">
-            {topAccounts.length === 0 && !sidebarLoading && (
-              <p style={{ fontSize: "13px", color: "#888", padding: "0.5rem" }}>No accounts yet.</p>
-            )}
-            {topAccounts.map((a) => (
-              <div className="vendorAcc" key={a.id}>
-                <div className="vendorProfileAccount" onClick={() => navigate(`/profile/${a.username}`)} style={{ cursor: "pointer" }}>
-                  <UserAvatar avatar_url={a.avatar_url} size={42} />
-                  <div>
-                    <p className="pUsername" style={{ fontWeight: 600, fontSize: "13px", margin: 0, display: "flex", alignItems: "center", gap: "3px" }}>
-                      {a.name}
-                      {a.is_verified && <VerifiedIcon sx={{ fontSize: 13, color: "#61027b" }} />}
-                    </p>
-                    <p style={{ fontSize: "11px", color: "#888", margin: 0 }}>
-                      @{a.username} · {a.followers_count} followers
-                    </p>
-                  </div>
-                </div>
-                <div className="fllw-Icon-Btn">
-                  <button className={a.is_following ? "followingBtn" : "followBtn"} onClick={() => handleAccountFollow(a.id)}>
-                    {a.is_following ? "Following" : "Follow"}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-
-        {/* ── Middle: Feed ── */}
-        <div className="feedsSection">
+          {/* phones have no side columns, so shops get a row of their own */}
+          {topVendors.length > 0 && (
+            <div className="shopRow">
+              {topVendors.map((v) => (
+                <button type="button" key={v.id} className="shopRowItem" onClick={() => openShop(v)}>
+                  <span className="shopRowPhoto">
+                    <UserAvatar avatar_url={v.avatar_url} name={v.business_name || v.name} size={62} />
+                  </span>
+                  <span className="shopRowName">{v.business_name || v.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* ── SKELETON: shown on first load only ── */}
           {feedLoading && (
-            <>
+            <div className="feedColumns" style={{ "--columns": columnCount }}>
               <PostSkeleton />
               <PostSkeleton />
               <PostSkeleton />
-            </>
+            </div>
           )}
 
-          {feedError && (
-            <p style={{ textAlign: "center", color: "red" }}>{feedError}</p>
+          {!feedLoading && !failedPage && posts.length === 0 && (
+            <p className="feedNote">No posts yet. Be the first to share something.</p>
           )}
 
-          {!feedLoading && posts.length === 0 && (
-            <p style={{ textAlign: "center" }}>No posts yet. Be the first!</p>
-          )}
-
-          {!feedLoading && posts
-            .filter(post => post && post.id)
-            .map((post, index) => {
-               if (index === 0) preloadMedia(posts, 0)
-              return(
-              <React.Fragment key={post.id}>
-                <PostCard
-                  post={post}
-                  onLikeToggle={handleLikeToggle}
-                  onRepostToggle={handleRepostToggle}
-                  onBookmarkToggle={handleBookmarkToggle}
-                  onDelete={(postId) => setPosts(prev => prev.filter(p => p.id !== postId))}
-                />
-                {index === 2 && <FanFavoriteBanner />}
-                {index > 0 && (index + 1) % 5 === 0 && recommended.length > 0 && (
-                  <div style={{
-                    background: "var(--bg-card)", borderRadius: "12px",
-                    border: "1.5px solid var(--border)", padding: "0.8rem", marginBottom: "0.8em"
-                  }}>
-                    <p style={{ fontSize: "12px", color: "var(--text-secondary)", marginBottom: "0.5rem", fontWeight: 600 }}>
-                      🛍️ Based on your purchases
-                    </p>
-                    <div style={{ display: "flex", gap: "0.8rem", overflowX: "auto", scrollbarWidth: "none" }}>
-                      {recommended.map(p => (
-                        <div key={p.id} onClick={() => navigate(`/product/${p.id}`)}
-                          style={{ flexShrink: 0, width: "130px", cursor: "pointer", borderRadius: "8px", border: "1px solid var(--border)", overflow: "hidden", background: "var(--bg)" }}>
-                          {p.image_url
-                            ? <img src={p.image_url} alt={p.name} style={{ width: "100%", height: "90px", objectFit: "cover" }} />
-                            : <div style={{ width: "100%", height: "90px", background: "var(--accent-light)" }} />
-                          }
-                          <div style={{ padding: "6px" }}>
-                            <p style={{ fontSize: "11px", fontWeight: 600, color: "var(--text-primary)", margin: 0 }}>{p.name}</p>
-                            <p style={{ fontSize: "11px", color: "var(--accent)", margin: 0, fontWeight: 700 }}>₦{Number(p.price).toLocaleString()}</p>
+          {!feedLoading && (
+            <div className="feedColumns" style={{ "--columns": columnCount }}>
+              {splitIntoColumns(shownPosts, columnCount).map((items, column) => (
+                <div key={column} className="feedColumn">
+                  {items.map(({ post, index }) => (
+                    <React.Fragment key={post.id}>
+                      <PostCard
+                        post={post}
+                        onLikeToggle={handleLikeToggle}
+                        onRepostToggle={handleRepostToggle}
+                        onBookmarkToggle={handleBookmarkToggle}
+                        onDelete={(postId) => setPosts(prev => prev.filter(p => p.id !== postId))}
+                      />
+                      {index === 2 && <FanFavoriteBanner />}
+                      {/* wide windows already show these on the right */}
+                      {columnCount === 1 && index > 0 && (index + 1) % 5 === 0 && recommended.length > 0 && (
+                        <section className="feedCard pickCard">
+                          <h2 className="sideTitle">Picked for you</h2>
+                          <div className="pickStrip">
+                            {recommended.map(p => <ProductTile key={p.id} product={p} />)}
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </React.Fragment>
-            )})
-          }
+                        </section>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* ── INFINITE SCROLL SENTINEL ──────────────────────────────────
               This invisible div sits at the bottom of the feed.
@@ -633,79 +594,108 @@ const preloadMedia = (posts, currentIndex) => {
 
           {/* ── loading more indicator (not skeletons — feed already visible) ── */}
           {loadingMore && (
-            <div style={{ display: "flex", justifyContent: "center", padding: "1rem", gap: "6px" }}>
+            <div className="feedLoadingMore">
               <div className="dot-pulse" />
               <div className="dot-pulse" style={{ animationDelay: "0.15s" }} />
               <div className="dot-pulse" style={{ animationDelay: "0.3s" }} />
             </div>
           )}
 
+          {failedPage > 0 && !feedLoading && !loadingMore && (
+            <div className="feedNote">
+              <p>Posts didn't load. Check your connection.</p>
+              <button type="button" className="feedRetry" onClick={() => fetchFeed(failedPage, failedPage > 1)}>
+                Try again
+              </button>
+            </div>
+          )}
+
           {/* ── end of feed message ── */}
           {!hasMore && !feedLoading && posts.length > 0 && (
-            <p style={{ textAlign: "center", color: "var(--text-secondary)", fontSize: "13px", padding: "1rem" }}>
-              You're all caught up 🎉
-            </p>
+            <p className="feedNote">You're all caught up.</p>
           )}
-        </div>
+        </main>
 
 
-        {/* ── Right: Trending ── */}
-        <div className="trendingSection">
-          <div>
-            <h1>What's happening</h1>
-            {trendingLoading && (
-              <p style={{ fontSize: "13px", color: "var(--text-secondary)", padding: "0.5rem" }}>Loading...</p>
-            )}
+        {/* ── Right: who to follow, trending and products ── */}
+        <aside className="homeSide">
+          <section>
+            <h2 className="sideTitle">Top shops</h2>
+            <div className="suggestList">
+              {topVendors.length === 0 && !sidebarLoading && <p className="sideNote">No shops yet.</p>}
+              {topVendors.map((v) => (
+                <SuggestRow
+                  key={v.id}
+                  name={v.business_name || v.name}
+                  avatar_url={v.avatar_url}
+                  isVerified={v.is_verified}
+                  isFollowing={v.is_following}
+                  meta={<>
+                    <StarIcon /> {v.avg_rating > 0 ? Number(v.avg_rating).toFixed(1) : "New"} · {v.completed_orders || 0} orders
+                  </>}
+                  onOpen={() => openShop(v)}
+                  onFollow={() => handleVendorFollow(v.id)}
+                />
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="sideTitle">Top people</h2>
+            <div className="suggestList">
+              {topAccounts.length === 0 && !sidebarLoading && <p className="sideNote">No accounts yet.</p>}
+              {topAccounts.map((a) => (
+                <SuggestRow
+                  key={a.id}
+                  name={a.name || a.username}
+                  avatar_url={a.avatar_url}
+                  isVerified={a.is_verified}
+                  isFollowing={a.is_following}
+                  meta={`${a.followers_count} followers`}
+                  onOpen={() => navigate(`/profile/${a.username}`)}
+                  onFollow={() => handleAccountFollow(a.id)}
+                />
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="sideTitle">What's happening</h2>
+            {trendingLoading && <p className="sideNote">Loading...</p>}
             {trending.trending_words.length > 0 && (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "1rem" }}>
-                {trending.trending_words.map((w, i) => (
-                  <span key={i} style={{
-                    background: "var(--accent-light)", color: "var(--accent)",
-                    borderRadius: "20px", padding: "3px 10px", fontSize: "12px",
-                    fontWeight: 600, cursor: "pointer", border: "1px solid var(--accent-mid)"
-                  }}>
-                    #{w.word}
-                  </span>
-                ))}
+              <div className="trendWords">
+                {trending.trending_words.map((w) => <span key={w.word}>#{w.word}</span>)}
               </div>
             )}
             {trending.trending_posts.map((post) => (
-              <div key={post.id} className="trends" onClick={() => navigate(`/post/${post.id}`)} style={{ cursor: "pointer" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-                  <UserAvatar avatar_url={post.display_avatar} size={28} />
-                  <div>
-                    <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-primary)", margin: 0 }}>{post.display_name}</p>
-                    <p style={{ fontSize: "11px", color: "var(--text-secondary)", margin: 0 }}>{post.display_username}</p>
-                  </div>
-                </div>
-                <p style={{
-                  fontSize: "13px", color: "var(--text-primary)", margin: 0,
-                  display: "-webkit-box", WebkitLineClamp: 2,
-                  WebkitBoxOrient: "vertical", overflow: "hidden"
-                }}>
-                  {post.post_text}
-                </p>
-                
-              </div>
+              <button type="button" key={post.id} className="trendPost" onClick={() => navigate(`/post/${post.id}`)}>
+                <span className="trendAuthor">
+                  <UserAvatar avatar_url={post.display_avatar} name={post.display_name} size={22} />
+                  {post.display_name}
+                </span>
+                <span className="trendText">{post.post_text}</span>
+              </button>
             ))}
             {!trendingLoading && trending.trending_posts.length === 0 && (
-              <p style={{ fontSize: "13px", color: "var(--text-secondary)", padding: "0.5rem" }}>
-                No trending posts yet today.
-              </p>
+              <p className="sideNote">No trending posts yet today.</p>
             )}
-          </div>
+          </section>
 
-          <div className="shortCartSection">
-            <ShoppingCartIcon sx={{ fontSize: 50, color: "var(--accent)" }} />
-            <MiniCarousel products={recommended} />
-          </div>
-        </div>
+          {recommended.length > 0 && (
+            <section>
+              <h2 className="sideTitle">Picked for you</h2>
+              <div className="pickGrid">
+                {recommended.slice(0, 4).map(p => <ProductTile key={p.id} product={p} />)}
+              </div>
+            </section>
+          )}
+        </aside>
 
       </div>
 
       {/* FAB */}
-      <button className="fab-create" onClick={() => setShowCompose(true)} title="Create post">
-        <EditOutlinedIcon />
+      <button className="fab-create" onClick={() => setShowCompose(true)} aria-label="Create post" title="Create post">
+        <AddRoundedIcon sx={{ fontSize: 28 }} />
       </button>
 
       {showCompose && (
@@ -714,7 +704,7 @@ const preloadMedia = (posts, currentIndex) => {
           onPostCreated={handleNewPost}
         />
       )}
-    </>
+    </div>
   )
 }
 

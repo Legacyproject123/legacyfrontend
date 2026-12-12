@@ -7,18 +7,20 @@ import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import YouTubeIcon from "@mui/icons-material/YouTube";
 import XIcon from "@mui/icons-material/X";
-import MusicNoteIcon from "@mui/icons-material/MusicNote";
-import GraphicEqIcon from "@mui/icons-material/GraphicEq";
-import LinkIcon from "@mui/icons-material/Link";
-import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
-import StoreIcon from "@mui/icons-material/Store";
-import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
-import LinkOutlinedIcon from "@mui/icons-material/LinkOutlined";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import CloseIcon from "@mui/icons-material/Close";
-import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
-import RepeatIcon from "@mui/icons-material/Repeat";
-import FavoriteIcon from "@mui/icons-material/Favorite";
+import {
+  MusicIcon as MusicNoteIcon,
+  AudioLinesIcon as GraphicEqIcon,
+  LinkIcon,
+  CameraIcon as AddAPhotoIcon,
+  StoreTintedIcon as StoreIcon,
+  MapPinIcon as LocationOnOutlinedIcon,
+  LinkIcon as LinkOutlinedIcon,
+  PencilIcon as EditOutlinedIcon,
+  XIcon as CloseIcon,
+  SettingsIcon as SettingsOutlinedIcon,
+  Repeat2Icon as RepeatIcon,
+  HeartSolidIcon as FavoriteIcon,
+} from "../Common/icons";
 import { useAuth } from "../Context/AuthContext";
 import { useMode } from "../Context/modeContext";
 import { API_URL } from "../Authentication/Authentication";
@@ -280,7 +282,7 @@ function EditProfileModal({ profileUser, isBusinessView, onClose, onSave }) {
           margin: "12px 0 8px",
           paddingTop: "8px",
           fontSize: "13px",
-          color: "#888",
+          color: "var(--text-secondary)",
           fontWeight: 600,
         }}>
           Social Links
@@ -317,7 +319,7 @@ function EditProfileModal({ profileUser, isBusinessView, onClose, onSave }) {
           <input name="other_2_url" value={form.other_2_url} onChange={handleChange} placeholder="https://..." />
         </div>
 
-        {error && <p style={{ color: "red", fontSize: "13px" }}>{error}</p>}
+        {error && <p style={{ color: "var(--danger)", fontSize: "13px" }}>{error}</p>}
 
         <div className="modalBtns">
           <button className="cancelBtn" onClick={onClose}>Cancel</button>
@@ -355,7 +357,7 @@ function CartGrid({ isOwnProfile, isVendor }) {
   return (
     <div className="cartContainer">
       {products.length === 0 && (
-        <p style={{ gridColumn: "span 3", textAlign: "center", color: "#888", padding: "2rem" }}>
+        <p style={{ gridColumn: "span 3", textAlign: "center", color: "var(--text-secondary)", padding: "2rem" }}>
           {isVendor ? "No products yet. Go to Marketplace to upload!" : "No purchases yet."}
         </p>
       )}
@@ -372,7 +374,7 @@ function CartGrid({ isOwnProfile, isVendor }) {
             background: "rgba(97,2,123,0.75)", padding: "6px 8px",
           }}>
             <p style={{ color: "#fff", fontSize: "12px", margin: 0, fontWeight: 600 }}>{p.name}</p>
-            <p style={{ color: "#e2a9f1", fontSize: "11px", margin: 0 }}>
+            <p style={{ color: "var(--accent-mid)", fontSize: "11px", margin: 0 }}>
               ₦{Number(p.price).toLocaleString()}
             </p>
           </div>
@@ -489,7 +491,7 @@ function Profile() {
 
   // ── Follow / Unfollow ─────────────────────────────────────────────────
   const handleFollowToggle = async () => {
-    if (!me) return navigate("/auth");
+    if (!me) return navigate("/usersignIn");
     if (followPending) return;
     setFollowPending(true);
     const isFollowing = profileData.is_following;
@@ -683,7 +685,7 @@ const handleMessage = async () => {
   const renderPostGrid = (items, emptyMsg) => (
     <div className="postContainer">
       {items.length === 0 && (
-        <p style={{ textAlign: "center", color: "#888", gridColumn: "span 3", padding: "2rem" }}>
+        <p style={{ textAlign: "center", color: "var(--text-secondary)", gridColumn: "span 3", padding: "2rem" }}>
           {emptyMsg}
         </p>
       )}
@@ -767,6 +769,7 @@ if (isBusinessView && vendorProfile) {
                 avatar_url={isOwnProfile && mode === "business"
                   ? activeIdentity.avatar_url
                   : profileData.avatar_url}
+                name={displayName}
                 size={150}
               />
 
@@ -777,10 +780,10 @@ if (isBusinessView && vendorProfile) {
                     style={{
                       position: "absolute", top: "0", right: "-7rem",
                       background: "none", border: "none", cursor: "pointer",
-                      color: "#61027b", display: "flex", alignItems: "center",
+                      color: "var(--accent)", display: "flex", alignItems: "center",
                       padding: "4px", borderRadius: "50%", transition: "background 0.2s",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = "#f5e6ff")}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = "var(--accent-light)")}
                     onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
                   >
                     <SettingsOutlinedIcon sx={{ fontSize: 26 }} />
@@ -885,7 +888,7 @@ if (isBusinessView && vendorProfile) {
           {isOwnProfile && isBusinessView && vendorProfile && (
             <div style={{
               display: "flex", alignItems: "center", gap: "8px",
-              fontSize: "13px", color: "#888", marginTop: "0.5rem",
+              fontSize: "13px", color: "var(--text-secondary)", marginTop: "0.5rem",
             }}>
               <span>Show shop on personal profile</span>
               <input
@@ -919,7 +922,7 @@ if (isBusinessView && vendorProfile) {
                   profileData.business_name?.toLowerCase().replace(/ /g, "-")
                 }`)}
                 style={{
-                  background: "#61027b", color: "#fff", border: "none",
+                  background: "var(--orchid)", color: "var(--on-orchid)", border: "none",
                   borderRadius: "20px", padding: "8px 20px", cursor: "pointer",
                   fontWeight: 600, marginTop: "0.5rem", display: "flex",
                   alignItems: "center", gap: "6px", fontSize: "14px",
@@ -945,6 +948,11 @@ if (isBusinessView && vendorProfile) {
               <button onClick={() => setActiveTab("liked")}
                 className={activeTab === "liked" ? "profileTab active" : "profileTab"}>
                 <FavoriteIcon sx={{ fontSize: 24 }} /><span>Liked</span>
+              </button>
+            )}
+            {isOwnProfile && (
+              <button className="profileTab" onClick={() => navigate("/bookmarks")}>
+                <span>Saved</span>
               </button>
             )}
             {isBusinessView && (

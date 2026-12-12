@@ -5,17 +5,22 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../Context/AuthContext'
 import { API_URL } from '../Authentication/Authentication'
 import UserAvatar from '../Common/UserAvatar'
-import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined'
-import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
-import AccessTimeIcon from '@mui/icons-material/AccessTime'
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined'
-import { OrdersTabSkeleton } from './Cart'
+import {
+  ShoppingBagIcon as ShoppingBagOutlinedIcon,
+  StoreIcon as StorefrontOutlinedIcon,
+  ClockIcon as AccessTimeIcon,
+  CircleCheckIcon as CheckCircleOutlineIcon,
+  TruckIcon as LocalShippingOutlinedIcon,
+  TriangleAlertIcon as ReportProblemOutlinedIcon,
+  CircleXIcon as CancelOutlinedIcon,
+} from "../Common/icons"
 
 const STATUS_CONFIG = {
-  paid:      { label: 'Awaiting Delivery', color: '#f5a623', icon: <AccessTimeIcon sx={{ fontSize: 14 }} /> },
-  delivered: { label: 'Delivered',         color: '#17bf63', icon: <LocalShippingOutlinedIcon sx={{ fontSize: 14 }} /> },
-  completed: { label: 'Completed',         color: '#61027b', icon: <CheckCircleOutlineIcon sx={{ fontSize: 14 }} /> },
+  paid:      { label: 'Awaiting Delivery', color: 'var(--star)', icon: <AccessTimeIcon sx={{ fontSize: 14 }} /> },
+  delivered: { label: 'Delivered',         color: 'var(--repost)', icon: <LocalShippingOutlinedIcon sx={{ fontSize: 14 }} /> },
+  completed: { label: 'Completed',         color: 'var(--accent)', icon: <CheckCircleOutlineIcon sx={{ fontSize: 14 }} /> },
+  disputed:  { label: 'Problem reported',  color: 'var(--danger)', icon: <ReportProblemOutlinedIcon sx={{ fontSize: 14 }} /> },
+  cancelled: { label: 'Cancelled',         color: 'var(--text-secondary)', icon: <CancelOutlinedIcon sx={{ fontSize: 14 }} /> },
 }
 
 function OrderCard({ order, type }) {
@@ -44,7 +49,7 @@ function OrderCard({ order, type }) {
         </div>
       </div>
       <div className="orderCardRight">
-        <span className="orderStatusBadge" style={{ background: status.color + '20', color: status.color }}>
+        <span className="orderStatusBadge" style={{ background: `color-mix(in srgb, ${status.color} 14%, transparent)`, color: status.color }}>
           {status.icon} {status.label}
         </span>
       </div>
@@ -64,10 +69,8 @@ export default function OrdersTab() {
     const fetchOrders = async () => {
       setLoading(true)
       try {
-        const endpoint = view === 'purchases'
-          ? `${API_URL}/orders/my/purchases`
-          : `${API_URL}/orders/my/sales`
-        const res = await axios.get(endpoint)
+        const path = { purchases: 'my/purchases', sales: 'my/sales', disputes: 'disputes' }[view]
+        const res = await axios.get(`${API_URL}/orders/${path}`)
         setOrders(res.data)
       } catch (err) {
         console.error(err)
@@ -96,6 +99,14 @@ export default function OrdersTab() {
             <StorefrontOutlinedIcon sx={{ fontSize: 16 }} /> My Sales
           </button>
         )}
+        {user?.is_admin && (
+          <button
+            className={`ordersToggleBtn ${view === 'disputes' ? 'active' : ''}`}
+            onClick={() => setView('disputes')}
+          >
+            <ReportProblemOutlinedIcon sx={{ fontSize: 16 }} /> Disputes
+          </button>
+        )}
       </div>
 
       {/* List: skeleton while loading */}
@@ -121,8 +132,8 @@ export default function OrdersTab() {
         </div>
       ) : orders.length === 0 ? (
         <div className="ordersEmptyState">
-          <ShoppingBagOutlinedIcon sx={{ fontSize: 48, color: '#e2a9f1' }} />
-          <p>{view === 'purchases' ? "You haven't bought anything yet." : "No sales yet."}</p>
+          <ShoppingBagOutlinedIcon sx={{ fontSize: 48, color: 'var(--accent-mid)' }} />
+          <p>{view === 'purchases' ? "You haven't bought anything yet." : view === 'sales' ? "No sales yet." : "No open disputes."}</p>
         </div>
       ) : (
         <div className="ordersList">

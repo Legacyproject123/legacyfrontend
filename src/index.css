@@ -1,21 +1,170 @@
+/* ─────────────────────────────────────────────
+   DESIGN TOKENS
+   The look comes from the logo: an orchid ground, a white sweeping C, dark ink.
+   Every screen should take its colours from here.
+
+   --orchid        the logo's ground: the greeting, the wallet, main buttons
+   --on-orchid     text and icons on orchid
+   --accent        plum for text, icons and outlines
+   --accent-solid  deep plum for small filled areas with white text
+   --accent-light  faint orchid tint for soft surfaces
+   --accent-mid    mid tint for decoration, never behind text
+   --sweep         the big corner that photos borrow from the C
+───────────────────────────────────────────── */
 :root {
-  --bg: #f5e6ff;
+  color-scheme: light;
+
+  --bg: #fdf9fe;
   --bg-card: #ffffff;
-  --border: #e2a9f1;
-  --text-primary: #2d002d;
-  --text-secondary: #888;
-  --accent: #61027b;
-  --accent-light: #f5e6ff;
-  --accent-mid: #e2a9f1;
+  --border: #efe0f4;
+  --text-primary: #2c1a33;
+  --text-secondary: #6b5573;
+
+  --orchid: #d08be4;
+  --orchid-hover: #c77cdd;
+  --on-orchid: #2c1a33;
+  --sweep-mark: #ffffff;
+
+  --accent: #7c3f91;
+  --accent-solid: #733a87;
+  --accent-hover: #5f2d71;
+  --accent-light: #f6e6fa;
+  --accent-mid: #e3bdef;
+
+  --like: #c2406b;
+  --repost: #37795a;
+  --star: #b9822a;
+  --danger: #b5383f;
+
+  /* soft tints behind initials when someone has no photo */
+  --tint-0: #f0d9f6;  --tint-0-ink: #6b2f80;
+  --tint-1: #dbe9de;  --tint-1-ink: #2f5c43;
+  --tint-2: #f6e2d2;  --tint-2-ink: #7a4a1e;
+  --tint-3: #dbe5f2;  --tint-3-ink: #2f5273;
+
+  --radius-sm: 12px;
+  --radius: 22px;
+  --sweep: 170px;
+  --shadow-soft: none;
+
+  /* drifting light behind the pages, the veil behind popups, and lifted shadows */
+  --glow-1: rgba(208, 139, 228, 0.30);
+  --glow-2: rgba(255, 190, 170, 0.22);
+  --glow-3: rgba(196, 160, 240, 0.08);
+  --veil: rgba(236, 215, 243, 0.42);
+  --lift: rgba(74, 32, 92, 0.42);
+
+  --font: "Alegreya Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* names and headings. It has no ₦ sign, so prices always use --font */
+  --display: "Bellefair", Georgia, serif;
+
+  /* height of the top bar */
+  --nav-h: 72px;
+  /* height of the tab bar on phones */
+  --tabbar-h: 70px;
 }
 
 [data-theme="dark"] {
-  --bg: #1a0020;
-  --bg-card: #2d0035;
-  --border: #4a0060;
-  --text-primary: #ffffff;      /* ← was #f5e6ff, now pure white */
-  --text-secondary: #d4a0e8;    /* ← was #cb6ce6, now brighter */
-  --accent: #cb6ce6;
-  --accent-light: #2d0035;
-  --accent-mid: #4a0060;
+  color-scheme: dark;
+
+  --bg: #1b1120;
+  --bg-card: #26192c;
+  --border: #3a2842;
+  --text-primary: #f5eaf8;
+  --text-secondary: #bda8c5;
+
+  --orchid: #7d4a91;
+  --orchid-hover: #8b57a0;
+  --on-orchid: #fdf3ff;
+  --sweep-mark: #e9b9f7;
+
+  --accent: #dfa8ef;
+  --accent-solid: #7d4a91;
+  --accent-hover: #8f5aa4;
+  --accent-light: #321f3a;
+  --accent-mid: #563563;
+
+  --like: #f48bab;
+  --repost: #7dc4a0;
+  --star: #e0b25f;
+  --danger: #f39a9a;
+
+  --tint-0: #47294f;  --tint-0-ink: #ecc3f7;
+  --tint-1: #26382e;  --tint-1-ink: #a9d3ba;
+  --tint-2: #40311f;  --tint-2-ink: #e6c39a;
+  --tint-3: #25333f;  --tint-3-ink: #a9c8e2;
+
+  --glow-1: rgba(160, 84, 190, 0.26);
+  --glow-2: rgba(190, 90, 110, 0.15);
+  --glow-3: rgba(96, 84, 190, 0.10);
+  --veil: rgba(20, 10, 26, 0.50);
+  --lift: rgba(0, 0, 0, 0.70);
+}
+
+html { background: var(--bg); }
+
+body {
+  color: var(--text-primary);
+  font-family: var(--font);
+  /* Alegreya Sans draws small for its size; this evens it up on every screen */
+  font-size-adjust: 0.5;
+  /* digits all the same height, so prices sit level */
+  font-variant-numeric: lining-nums;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* form controls don't inherit the page font by default */
+button, input, textarea, select { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* names and headings */
+.display {
+  font-family: var(--display);
+  font-size-adjust: none;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* the C from the logo, filled with whatever colour it is given */
+.logoC {
+  display: block;
+  aspect-ratio: 480 / 635;
+  background: currentColor;
+  -webkit-mask: url("./assets/cruizen-c.webp") center / contain no-repeat;
+  mask: url("./assets/cruizen-c.webp") center / contain no-repeat;
+}
+
+/* ── Avatar fallback (UserAvatar.jsx) ── */
+.avatarFallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.avatarTint0 { background: var(--tint-0); color: var(--tint-0-ink); }
+.avatarTint1 { background: var(--tint-1); color: var(--tint-1-ink); }
+.avatarTint2 { background: var(--tint-2); color: var(--tint-2-ink); }
+.avatarTint3 { background: var(--tint-3); color: var(--tint-3-ink); }
+
+@media (max-width: 639px), (max-width: 1024px) and (orientation: portrait) {
+  :root { --nav-h: 60px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

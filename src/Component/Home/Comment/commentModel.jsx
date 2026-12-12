@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import CloseIcon from "@mui/icons-material/Close";
-import SendIcon from "@mui/icons-material/Send";
+import { useNavigate } from "react-router-dom";
+import {
+  XIcon as CloseIcon,
+  SendIcon,
+} from "../../Common/icons";
 import { API_URL } from "../../Authentication/Authentication";
 import "./CommentModel.css";
 import UserAvatar from "../../Common/UserAvatar";
-import { useAuth } from "../../Context/AuthContext";
 import { useMode } from "../../Context/modeContext";
 
 export default function CommentModal({ post, onClose, onCommentAdded }) {
@@ -15,7 +17,7 @@ export default function CommentModal({ post, onClose, onCommentAdded }) {
   const [posting, setPosting]         = useState(false);
   const { activeIdentity }            = useMode()
 
-    const profileUsername = post.real_username || post.username
+  const navigate                      = useNavigate()
 
   useEffect(() => {
     const fetchComments = async () => {
@@ -71,13 +73,13 @@ export default function CommentModal({ post, onClose, onCommentAdded }) {
       <div className="comment-modal">
         <div className="comment-header">
           <div className="comment-header-post">
-            <UserAvatar avatar_url={post.avatar_url} size={32} />
+            <UserAvatar avatar_url={post.avatar_url} name={post.username} size={32} />
             <div>
               <strong>{post.username}</strong>
               <p>{post.post_text}</p>
             </div>
           </div>
-          <button className="comment-close-btn" onClick={onClose}>
+          <button className="comment-close-btn" aria-label="Close comments" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </button>
         </div>
@@ -85,13 +87,13 @@ export default function CommentModal({ post, onClose, onCommentAdded }) {
         <div className="comment-list">
           {loading && <p className="comment-status">Loading comments...</p>}
           {!loading && comments.length === 0 && (
-            <p className="comment-status">No comments yet. Be the first!</p>
+            <p className="comment-status">No comments yet. Say something.</p>
           )}
           {comments.map((c) => (
             <div key={c.id} className="comment-item">
-              <UserAvatar avatar_url={c.avatar_url} size={32} />
+              <UserAvatar avatar_url={c.avatar_url} name={c.username} size={32} />
               <div className="comment-content">
-                <strong onClick={() => navigate(`/Profile/${profileUsername}`)}>{c.username}</strong>
+                <strong style={{ cursor: "pointer" }} onClick={() => navigate(c.author_type === "business" ? `/shop/${c.username.toLowerCase().replace(/ /g, "-")}` : `/profile/${c.username}`)}>{c.username}</strong>
                 <p>{c.comment}</p>
               </div>
             </div>
@@ -99,7 +101,7 @@ export default function CommentModal({ post, onClose, onCommentAdded }) {
         </div>
 
         <div className="comment-input-row">
-          <UserAvatar avatar_url={activeIdentity.avatar_url} size={32} onClick={() => navigate(`/Profile/${profileUsername}`)} />
+          <UserAvatar avatar_url={activeIdentity.avatar_url} name={activeIdentity.username} size={32} />
           <input
             type="text"
             placeholder={`Comment as ${activeIdentity.username}...`}
@@ -113,6 +115,7 @@ export default function CommentModal({ post, onClose, onCommentAdded }) {
             onClick={handlePostComment}
             disabled={posting || !commentText.trim()}
             className="comment-send-btn"
+            aria-label="Send comment"
           >
             <SendIcon fontSize="small" />
           </button>

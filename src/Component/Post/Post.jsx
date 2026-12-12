@@ -1,7 +1,9 @@
 import { useState, useRef } from "react";
 import axios from "axios";
-import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
-import CloseIcon from "@mui/icons-material/Close";
+import {
+  ImagePlusIcon as AddPhotoAlternateOutlinedIcon,
+  XIcon as CloseIcon,
+} from "../Common/icons";
 import "./Post.css";
 import { API_URL } from "../Authentication/Authentication";
 import { useAuth } from "../Context/AuthContext";
@@ -116,14 +118,14 @@ const handleSubmit = async () => {
 
         <div className="compose-body">
           {/* ── shows shop logo in business mode, personal avatar in personal ── */}
-          <UserAvatar avatar_url={activeIdentity.avatar_url} size={42} />
+          <UserAvatar avatar_url={activeIdentity.avatar_url} name={activeIdentity.username} size={42} />
 
           <div className="compose-right">
             {/* ── shows who is posting so user always knows which identity ── */}
             <p className="composing-as">
               Posting as <strong>{activeIdentity.username}</strong>
               {activeIdentity.type === "business" && (
-                <span className="business-badge"> 🏪</span>
+                <span className="business-badge"> (your shop)</span>
               )}
             </p>
 

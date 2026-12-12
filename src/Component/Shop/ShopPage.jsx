@@ -4,22 +4,24 @@ import axios from "axios"
 import { useAuth } from "../Context/AuthContext"
 import { API_URL } from "../Authentication/Authentication"
 import UserAvatar from "../Common/UserAvatar"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
-import StarIcon from "@mui/icons-material/Star"
-import StorefrontIcon from "@mui/icons-material/Storefront"
-import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined"
-import VerifiedIcon from "@mui/icons-material/Verified"
+import {
+  ArrowLeftIcon as ArrowBackIcon,
+  StarSolidIcon as StarIcon,
+  StoreTintedIcon as StorefrontIcon,
+  MapPinIcon as LocationOnOutlinedIcon,
+  BadgeCheckTintedIcon as VerifiedIcon,
+  LinkIcon,
+  MusicIcon as MusicNoteIcon,
+  AudioLinesIcon as GraphicEqIcon,
+  XIcon as CloseIcon,
+  CameraIcon as AddAPhotoIcon,
+  PencilIcon as EditOutlinedIcon,
+} from "../Common/icons"
 import WhatsAppIcon from "@mui/icons-material/WhatsApp"
 import InstagramIcon from "@mui/icons-material/Instagram"
 import TrustCard from "../Profile/TrustCard"
-import LinkIcon from "@mui/icons-material/Link"
 import YouTubeIcon from "@mui/icons-material/YouTube"
 import XIcon from "@mui/icons-material/X"
-import MusicNoteIcon from "@mui/icons-material/MusicNote"
-import GraphicEqIcon from "@mui/icons-material/GraphicEq"
-import CloseIcon from "@mui/icons-material/Close"
-import AddAPhotoIcon from "@mui/icons-material/AddAPhoto"
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined"
 import "./ShopPage.css"
 
 function ShopEditForm({ shop, onSave, onClose }) {
@@ -63,7 +65,7 @@ function ShopEditForm({ shop, onSave, onClose }) {
 
       <div style={{
         borderTop: "1px solid var(--border)", margin: "12px 0 8px",
-        paddingTop: "8px", fontSize: "13px", color: "#888", fontWeight: 600,
+        paddingTop: "8px", fontSize: "13px", color: "var(--text-secondary)", fontWeight: 600,
       }}>
         Social Links
       </div>
@@ -243,12 +245,6 @@ const handleMessage = async () => {
   if (!user) { navigate("/usersignIn"); return }
   try {
     
-    console.log("Creating conversation with:", {
-      user2: shop.user_id,
-      type: "business",
-      vendor_id: shop.id
-    })
-    
     const res = await axios.post(
       `${API_URL}/messages/conversation`,
       { 
@@ -258,7 +254,6 @@ const handleMessage = async () => {
       },
     )
     
-    console.log("Conversation returned:", res.data.conversation)
     
     navigate("/messages", { 
       state: { 
@@ -339,10 +334,10 @@ const handleShopSave = async (updatedData) => {
 
   if (!shop) return (
     <div style={{ textAlign: "center", padding: "3rem" }}>
-      <StorefrontIcon sx={{ fontSize: 48, color: "#e2a9f1" }} />
+      <StorefrontIcon sx={{ fontSize: 48, color: "var(--accent-mid)" }} />
       <p>Shop not found.</p>
       <button onClick={() => navigate(-1)} style={{
-        background: "#61027b", color: "#fff", border: "none",
+        background: "var(--orchid)", color: "var(--on-orchid)", border: "none",
         borderRadius: "8px", padding: "8px 16px", cursor: "pointer"
       }}>Go Back</button>
     </div>
@@ -362,7 +357,7 @@ const handleShopSave = async (updatedData) => {
           : <div className="shopBannerPlaceholder" />
         }
         {!embedded && (
-  <button className="shopBackBtn" onClick={() => navigate(-1)}>
+  <button className="shopBackBtn" aria-label="Go back" onClick={() => navigate(-1)}>
     <ArrowBackIcon sx={{ fontSize: 20 }} />
   </button>
 )}
@@ -372,7 +367,7 @@ const handleShopSave = async (updatedData) => {
       {/* ── Shop Identity ── */}
       <div className="shopIdentity">
       <div className="shopAvatarWrap" style={{ position: "relative" }}>
-  <UserAvatar avatar_url={shop.avatar_url} size={90} />
+  <UserAvatar avatar_url={shop.avatar_url} name={shop.business_name} size={90} />
 
   {embedded && user?.id === shop.user_id && (
     <div className="avatarActions">
@@ -410,15 +405,17 @@ const handleShopSave = async (updatedData) => {
   <h2 className="shopName">
     {shop.business_name}
     {shop.is_verified && (
-      <VerifiedIcon sx={{ fontSize: 18, color: "#61027b", marginLeft: "6px" }} />
+      <VerifiedIcon sx={{ fontSize: 18, color: "var(--accent)", marginLeft: "6px" }} />
     )}
   </h2>
   {embedded && user?.id === shop.user_id && (
     <button
+      aria-label="Edit shop details"
+      title="Edit shop details"
       onClick={() => setShowEditModal(true)}
       style={{
         background: "none", border: "none", cursor: "pointer",
-        color: "#61027b", padding: "4px",
+        color: "var(--accent)", padding: "4px",
       }}
     >
       <EditOutlinedIcon sx={{ fontSize: 20 }} />
@@ -434,7 +431,7 @@ const handleShopSave = async (updatedData) => {
           {/* ── rating ── */}
           {avgRating && (
             <p className="shopRating">
-              <StarIcon sx={{ fontSize: 14, color: "#f5a623" }} />
+              <StarIcon sx={{ fontSize: 14, color: "var(--star)" }} />
               {avgRating} ({reviews.length} reviews)
             </p>
           )}
@@ -545,7 +542,7 @@ const handleShopSave = async (updatedData) => {
       {activeTab === "products" && (
         <div className="shopProductsGrid">
           {products.length === 0 && (
-            <p style={{ textAlign: "center", color: "#888", padding: "2rem", gridColumn: "span 2" }}>
+            <p style={{ textAlign: "center", color: "var(--text-secondary)", padding: "2rem", gridColumn: "span 2" }}>
               No products yet.
             </p>
           )}
@@ -578,23 +575,23 @@ const handleShopSave = async (updatedData) => {
           
        <TrustCard vendorId={shop.id} />
           {reviews.length === 0 && (
-            <p style={{ textAlign: "center", color: "#888", padding: "2rem" }}>
+            <p style={{ textAlign: "center", color: "var(--text-secondary)", padding: "2rem" }}>
               No reviews yet.
             </p>
           )}
           {reviews.map((r, i) => (
             <div key={i} className="shopReviewItem">
               <div className="shopReviewTop">
-                <UserAvatar avatar_url={r.reviewer_avatar} size={36} />
+                <UserAvatar avatar_url={r.reviewer_avatar} name={r.reviewer_name} size={36} />
                 <div>
                   <strong>{r.reviewer_name}</strong>
-                  <p style={{ fontSize: "11px", color: "#888" }}>@{r.reviewer_username}</p>
+                  <p style={{ fontSize: "11px", color: "var(--text-secondary)" }}>@{r.reviewer_username}</p>
                 </div>
                 <div className="shopReviewStars">
                   {[1,2,3,4,5].map((s) => (
                     <StarIcon key={s} sx={{
                       fontSize: 14,
-                      color: s <= r.rating ? "#f5a623" : "#ddd"
+                      color: s <= r.rating ? "var(--star)" : "var(--accent-mid)"
                     }} />
                   ))}
                 </div>

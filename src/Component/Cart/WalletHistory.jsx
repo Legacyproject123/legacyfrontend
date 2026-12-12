@@ -1,25 +1,29 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import axios from "axios"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
-import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined"
-import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward"
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward"
-import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined"
-import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined"
+import {
+  ArrowLeftIcon as ArrowBackIcon,
+  WalletIcon as AccountBalanceWalletOutlinedIcon,
+  ArrowUpIcon as ArrowUpwardIcon,
+  ArrowDownIcon as ArrowDownwardIcon,
+  ShoppingBagIcon as ShoppingBagOutlinedIcon,
+  StoreIcon as StorefrontOutlinedIcon,
+} from "../Common/icons"
 import { useAuth } from "../Context/AuthContext"
 import { API_URL } from "../Authentication/Authentication"
 import "./WalletHistory.css"
 
+const MONEY_IN = ["topup", "sale", "refund", "transfer_in"]
+
 function TransactionIcon({ type }) {
-  if (type === "topup")        return <ArrowDownwardIcon sx={{ fontSize: 18, color: "#17bf63" }} />
-  if (type === "withdrawal")   return <ArrowUpwardIcon   sx={{ fontSize: 18, color: "#e53935" }} />
-  if (type === "purchase")     return <ShoppingBagOutlinedIcon sx={{ fontSize: 18, color: "#61027b" }} />
-  if (type === "sale")         return <StorefrontOutlinedIcon  sx={{ fontSize: 18, color: "#f5a623" }} />
+  if (type === "topup")        return <ArrowDownwardIcon sx={{ fontSize: 18, color: "var(--repost)" }} />
+  if (type === "withdrawal")   return <ArrowUpwardIcon   sx={{ fontSize: 18, color: "var(--danger)" }} />
+  if (type === "purchase")     return <ShoppingBagOutlinedIcon sx={{ fontSize: 18, color: "var(--accent)" }} />
+  if (type === "sale")         return <StorefrontOutlinedIcon  sx={{ fontSize: 18, color: "var(--star)" }} />
   if (type === "refund")       return <ArrowDownwardIcon sx={{ fontSize: 18, color: "#1da1f2" }} />
   // ── transfer types ────────────────────────────────────────────────
-  if (type === "transfer_in")  return <ArrowDownwardIcon sx={{ fontSize: 18, color: "#17bf63" }} />
-  if (type === "transfer_out") return <ArrowUpwardIcon   sx={{ fontSize: 18, color: "#e53935" }} />
+  if (type === "transfer_in")  return <ArrowDownwardIcon sx={{ fontSize: 18, color: "var(--repost)" }} />
+  if (type === "transfer_out") return <ArrowUpwardIcon   sx={{ fontSize: 18, color: "var(--danger)" }} />
   return null
 }
 
@@ -63,12 +67,13 @@ export default function WalletHistory() {
     : transactions.filter((t) => t.type === filter)
 
   // ── include transfer_in as money in, transfer_out as money out ────────
+// unpaid top ups never arrived; failed withdrawals were put back
 const totalIn  = transactions
-  .filter((t) => ["topup", "sale", "refund", "transfer_in"].includes(t.type))
+  .filter((t) => MONEY_IN.includes(t.type) && t.status === "success")
   .reduce((sum, t) => sum + Number(t.amount), 0)
 
 const totalOut = transactions
-  .filter((t) => ["withdrawal", "purchase", "transfer_out"].includes(t.type))
+  .filter((t) => !MONEY_IN.includes(t.type) && t.status !== "failed")
   .reduce((sum, t) => sum + Number(t.amount), 0)
 
   return (
@@ -76,7 +81,7 @@ const totalOut = transactions
 
       {/* ── Header ── */}
       <div className="walletPageHeader">
-        <button className="backBtn" onClick={() => navigate("/Cart")}>
+        <button className="backBtn" aria-label="Go back" onClick={() => navigate("/Cart")}>
           <ArrowBackIcon fontSize="small" />
         </button>
         <h2>Wallet</h2>
@@ -93,7 +98,7 @@ const totalOut = transactions
         </div>
         <div className="walletStats">
           <div className="walletStat">
-            <ArrowDownwardIcon sx={{ fontSize: 14, color: "#17bf63" }} />
+            <ArrowDownwardIcon sx={{ fontSize: 14, color: "var(--repost)" }} />
             <div>
               <p className="statLabel">Money In</p>
               <p className="statValue">₦{totalIn.toLocaleString()}</p>
@@ -111,7 +116,7 @@ const totalOut = transactions
 
       {/* ── Filter Tabs ── */}
       <div className="txFilterTabs">
-  {["all", "topup", "withdrawal", "purchase", "sale", "transfer_in", "transfer_out"].map((f) => (
+  {["all", "topup", "withdrawal", "purchase", "sale", "refund", "transfer_in", "transfer_out"].map((f) => (
     <button
       key={f}
       className={`txFilterTab ${filter === f ? "active" : ""}`}
@@ -122,6 +127,7 @@ const totalOut = transactions
        f === "withdrawal"   ? "Withdrawals":
        f === "purchase"     ? "Purchases"  :
        f === "sale"         ? "Sales"      :
+       f === "refund"       ? "Refunds"    :
        f === "transfer_in"  ? "Received"   :
        f === "transfer_out" ? "Sent"       : f}
     </button>
@@ -151,9 +157,9 @@ const totalOut = transactions
             </div>
             <div className="txRight">
               <p className={`txAmount ${
-                ["topup", "sale", "refund"].includes(tx.type) ? "credit" : "debit"
+                MONEY_IN.includes(tx.type) ? "credit" : "debit"
               }`}>
-                {["topup", "sale", "refund"].includes(tx.type) ? "+" : "-"}
+                {MONEY_IN.includes(tx.type) ? "+" : "-"}
                 ₦{Number(tx.amount).toLocaleString()}
               </p>
               <span className={`txStatus ${tx.status}`}>{tx.status}</span>

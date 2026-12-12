@@ -2,16 +2,18 @@ import React, { useState, useEffect, useRef } from "react";
 import "./Search.css";
 import { NavLink, useNavigate } from "react-router-dom";
 import axios from "axios";
-import SearchSharpIcon from "@mui/icons-material/SearchSharp";
+import {
+  SearchIcon as SearchSharpIcon,
+  ChevronLeftIcon as ArrowBackIosIcon,
+  ChevronRightIcon as ArrowForwardIosIcon,
+  FlameIcon as WhatshotIcon,
+  HashIcon as TagIcon,
+  FileTextIcon as ArticleOutlinedIcon,
+  CircleUserRoundTintedIcon as AccountCircleIcon,
+  XIcon as CloseIcon,
+  StarSolidIcon as StarIcon,
+} from "../Common/icons";
 import UserAvatar from "../Common/UserAvatar";
-import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
-import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
-import WhatshotIcon from "@mui/icons-material/Whatshot";
-import TagIcon from "@mui/icons-material/Tag";
-import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
-import AccountCircleIcon from "@mui/icons-material/AccountCircle";
-import CloseIcon from "@mui/icons-material/Close";
-import StarIcon from "@mui/icons-material/Star";
 import { API_URL } from "../Authentication/Authentication";
 import { useAuth } from "../Context/AuthContext";
 import PostCard from "../Home/PostCard";
@@ -169,7 +171,7 @@ function CartCard({ product }) {
               fontSize: 11,
             }}
           >
-            <StarIcon sx={{ fontSize: 12, color: "#f5a623" }} />
+            <StarIcon sx={{ fontSize: 12, color: "var(--star)" }} />
             {product.avg_rating > 0
               ? Number(product.avg_rating).toFixed(1)
               : "New"}
@@ -228,11 +230,11 @@ function LuckyPick({ products, loading }) {
     <div className="luckyPickContainer">
       <h2 className="sectionTitle">Lucky Pick</h2>
       <div className="carouselWrapper">
-        <button className="carouselBtn" onClick={prev}>
+        <button className="carouselBtn" aria-label="Previous product" onClick={prev}>
           <ArrowBackIosIcon sx={{ fontSize: 16 }} />
         </button>
         <CartCard product={products[current]} />
-        <button className="carouselBtn" onClick={next}>
+        <button className="carouselBtn" aria-label="Next product" onClick={next}>
           <ArrowForwardIosIcon sx={{ fontSize: 16 }} />
         </button>
       </div>
@@ -311,7 +313,7 @@ function Trending({ items, loading }) {
             {item.post_text?.slice(0, 60)}{item.post_text?.length > 60 ? "..." : ""}
           </p>
           <div className="trendFooter">
-            <UserAvatar avatar_url={item.display_avatar} size={20} />
+            <UserAvatar avatar_url={item.display_avatar} name={item.display_name} size={20} />
             <span>{item.display_name} </span>  
           </div>
         </div>
@@ -327,7 +329,6 @@ function UserCard({ user, onFollowToggle }) {
 
   const handleFollow = async (e) => {
     e.stopPropagation();
-    if (!user) return navigate("/auth");
     if (pending) return;
     setPending(true);
     try {
@@ -346,7 +347,7 @@ function UserCard({ user, onFollowToggle }) {
       className="userResultCard"
       onClick={() => navigate(`/Profile/${user.username}`)}
     >
-      <UserAvatar avatar_url={user.avatar_url} size={40} />
+      <UserAvatar avatar_url={user.avatar_url} name={user.name || user.username} size={40} />
       <div className="userResultInfo">
         <strong>{user.name}</strong>
         <span>@{user.username}</span>
@@ -582,19 +583,17 @@ function Search() {
   }, []);
 
   // ── full search ────────────────────────────────────────────────────────────
-  const handleSearch = async () => {
-    if (!user) return navigate("/auth");
-    if (!query.trim()) return;
+  const handleSearch = async (text = query) => {
+    if (!user) return navigate("/usersignIn");
+    if (!text.trim()) return;
     setShowDropdown(false);
     setSearching(true);
     try {
       const res = await axios.get(
-        `${API_URL}/search?q=${encodeURIComponent(query)}`,
+        `${API_URL}/search?q=${encodeURIComponent(text)}`,
       );
       setUsers(res.data.users);
       setPosts(res.data.posts);
-      setVideos(res.data.videos);
-      setTrending(res.data.trending);
       setHasSearched(true);
     } catch (err) {
       console.error(err);
@@ -620,7 +619,7 @@ function Search() {
   };
 
   const handleLikeToggle = async (post) => {
-    if (!user) return navigate("/auth");
+    if (!user) return navigate("/usersignIn");
     const liked = post.liked_by_me;
     try {
 
@@ -717,6 +716,7 @@ function Search() {
             {query && (
               <button
                 className="clear-btn"
+                aria-label="Clear search"
                 onClick={() => {
                   setQuery("");
                   setShowDropdown(false);
@@ -728,7 +728,8 @@ function Search() {
             )}
             <button
               className="search-go"
-              onClick={handleSearch}
+              aria-label="Search"
+              onClick={() => handleSearch()}
               disabled={searching}
             >
               {searching ? (
@@ -745,7 +746,7 @@ function Search() {
               query={query}
               onSelect={(text) => {
                 setQuery(text);
-                handleSearch();
+                handleSearch(text);
               }}
               onClose={() => setShowDropdown(false)}
             />
